@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed dark mode: the resume template thumbnails and resume preview panel no longer stay light grey, the page background behind the content is dark at every scroll position, and switching theme or colours in one window updates other open windows.
 - Removed the pricing section and all price/checkout UI from the landing page.
 - Landing calls to action now link directly to the dashboard.
 - Home navigation is in the top bar only; lower sidebar/footer Home links were removed.

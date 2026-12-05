@@ -225,6 +225,8 @@ function bindGlobal() {
   }, reachable ? 60000 : 10000);
   probe().finally(loop); // start the loop only after the first probe, so the interval reflects real connectivity
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { applyTheme(); updateThemeBtn(); });
+  // Keep other open windows of the app in step when the theme or colours change in one of them.
+  window.addEventListener('storage', (e) => { if (e.key === 'jt_theme' || e.key === 'jt_palette') { applyTheme(); updateThemeBtn(); } });
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     pwa.deferred = e;
