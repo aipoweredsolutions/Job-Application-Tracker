@@ -1,0 +1,139 @@
+# JobTrack Pro
+
+**Take Control of Your Job Search.**
+*Every Application. Every Interview. Every Opportunity. One Place.*
+
+JobTrack Pro is an offline-first job application tracker built as an installable Progressive Web App (PWA). It needs no account, no server, no subscription and no internet connection after the first visit. All data stays in the user's browser on their own device.
+
+---
+
+## Features
+
+| Area | What it does |
+|---|---|
+| **Dashboard** | Summary cards (total, in progress, interviews scheduled, offers, rejected, follow-ups due), applications over time, status distribution, interview and offer rates, monthly activity, sources, recent items, upcoming interviews, follow-ups needing attention, deadlines, activity feed and insights. |
+| **Applications** | Add, edit, duplicate, archive, restore and delete. Includes job, salary, application and contact fields. Search covers every text field. Filters: status, date applied, company, job type, workplace, priority, location and archived. Sortable columns. Table and card views. CSV export of the current view. |
+| **Guided first application** | A three-step wizard (job, application, reminders) that can schedule a follow-up automatically. |
+| **Application details** | Company info, description, auto-saving notes, important dates, status history, interviews, follow-ups, attached documents, contact info and a timestamped activity timeline. |
+| **Custom status workflow** | Rename, recolour, reorder, add or remove statuses. Each status has a *meaning* (wishlist, applied, interview, offer, and so on) so analytics stay correct after renaming. |
+| **Pipeline (Kanban)** | Drag cards between status columns. Every card also has a "Move to" menu for keyboard and touch users. |
+| **Interviews** | Company, title, date, time, time zone, format, location or link, interviewer, stage, preparation notes, questions to ask, questions asked, feedback and outcome. Has list and calendar views. Adding an interview can move the application to the Interview status. |
+| **Follow-ups** | Schedule follow-ups, write messages, start from a template, copy to clipboard, and mark done or pending. Overdue items are highlighted. |
+| **Calendar** | Month view of deadlines, assessments, interviews, follow-ups and career events. Each type can be toggled. Clicking an item opens its record. Exports to `.ics` for Google, Apple or Outlook calendars. |
+| **Documents** | Resumes, cover letters, portfolios, certificates and other files. Stores either a local file reference or the file itself in IndexedDB. Documents link to applications. Nothing is uploaded. |
+| **Career notes** | Categories for general notes, company research, interview prep, common questions, STAR examples (with a template), goals, skills and strategy. Notes can be searched and pinned. |
+| **Company research** | Profiles with website, industry, size, research notes and recruiter contacts. Companies from your applications appear automatically. |
+| **Email templates** | Eight editable templates: follow-up, status check, interview confirmation, thank-you, rescheduling, offer acceptance, negotiation and withdrawal. Placeholders fill in automatically. You can copy the text or open it in your email app. |
+| **Salary tracker** | Compares advertised ranges, your expectations and offers, grouped by currency. Amounts are never converted between currencies. |
+| **Reports** | Total applications, average per week, interview, offer and rejection rates, average time from application to interview, and breakdowns by source, industry and location. Shows monthly trends and source performance. Exports CSV files and a printable PDF. |
+| **Goals** | Weekly and monthly application goals with progress bars. |
+| **Backup** | JSON export (optionally with files), JSON import with a preview and duplicate detection, merge or replace modes, CSV export, and delete-all behind a typed confirmation. |
+| **PWA** | Installable, works offline, shows an online/offline indicator, and offers a safe in-app update prompt. |
+| **UX** | Welcome screen, quick-start checklist, removable sample data, empty states, toasts, confirmation dialogs, light, dark and system themes, keyboard shortcuts, responsive layout, accessible forms. |
+
+Keyboard shortcuts: `/` focuses search, `n` adds an application, and `Esc` closes dialogs and the mobile menu.
+
+---
+
+## Installation (for the seller / host)
+
+JobTrack Pro is a folder of static files. It has no build step and no dependencies.
+
+1. Upload the whole folder to any static web host that serves **HTTPS**, for example Netlify, Vercel, GitHub Pages, Cloudflare Pages, or any web server. Service workers, and therefore offline mode and installation, require HTTPS. The only exception is `http://localhost`.
+2. Open the URL once while online. The app caches itself automatically.
+3. Install it from the browser (see below).
+
+The app works from a subfolder, for example `https://example.com/jobtrack/`, because every path is relative.
+
+### Run locally
+
+```bash
+node tools/serve.js 8080
+# open http://localhost:8080
+```
+
+Opening `index.html` directly from disk (`file://`) does **not** work. Browsers block ES modules and service workers on `file://`.
+
+### After changing any file
+
+```bash
+node tools/stamp.js        # regenerates sw-manifest.js (precache list + version hash)
+node tools/make-icons.js   # only if you change the icon design
+```
+
+`stamp.js` hashes every app file. When any file changes, the hash changes, so installed copies detect the update and show **"A new version is ready – Update now"**. Updates never touch user data.
+
+---
+
+## Usage (for end users)
+
+### Install the app
+- **Chrome / Edge on desktop:** click the install icon in the address bar, or use **Install app** in the top bar or **Settings > Install & offline**.
+- **Android (Chrome):** menu > **Install app** / **Add to Home screen**.
+- **iPhone / iPad (Safari):** Share > **Add to Home Screen**.
+- **Firefox desktop:** web apps can't be installed, but JobTrack Pro still works offline in a tab.
+
+Once installed, JobTrack Pro opens in its own window and works without internet, including after a device restart.
+
+### Get started
+1. On first launch, choose **Add my first application** for the guided wizard, or **Explore sample data**.
+2. Remove the sample data at any time in **Settings > Sample data**. Only records flagged as samples are deleted.
+3. Add your name in **Settings** so email templates are signed correctly.
+
+### Protect your data
+Your data lives **only in this browser on this device**. It is **not** synced to other devices or browsers.
+- Export a backup regularly in **Settings > Data & backup > Download backup**.
+- To move to a new device, export on the old one and use **Restore from backup** on the new one.
+- In **Merge** mode, only records you don't already have are added. Existing records are never overwritten.
+- In **Replace** mode, everything is replaced. You are asked twice, and the app offers to download a backup of your current data first.
+- Clearing browser data or site data for this website deletes your JobTrack Pro data. The app asks the browser for *persistent storage* to prevent automatic cleanup.
+
+### About reminders and notifications
+JobTrack Pro has no server, so it **cannot** send notifications while it is closed. Reminders appear **inside the app**: on the dashboard, as the red badge on the bell and the Follow-ups menu item, and on the Follow-ups page. If you enable notifications in Follow-ups or Settings, the browser shows one notification per day **only while the app is open**. To get phone alerts, export your calendar (`.ics`) and import it into your calendar app.
+
+---
+
+## Technical overview
+
+```
+index.html              App shell (strict Content-Security-Policy, no inline scripts)
+manifest.webmanifest    PWA manifest (icons, maskable icon, shortcuts)
+sw.js                   Service worker: precache, cache-first shell, offline navigation, safe updates
+sw-manifest.js          Generated precache list + version (tools/stamp.js)
+css/styles.css          Design system, light/dark themes, responsive + print styles
+icons/                  PNG (192, 512, maskable 512, apple-touch, favicon) + SVG
+js/app.js               Router, shell, global events, PWA install/update, connectivity probe
+js/db.js                IndexedDB wrapper: versioned schema, ordered migrations, atomic multi-store writes
+js/store.js             In-memory state mirrored to IndexedDB, validation, status helpers
+js/stats.js             All analytics, derived from real records
+js/backup.js            JSON backup/restore (analyse > preview > atomic apply), CSV exports
+js/charts.js            Dependency-free SVG charts (area, bar, donut, ring, bars)
+js/views/*.js           One module per page
+tools/                  Dev-only scripts (icon generator, version stamp, local server, E2E tests)
+```
+
+- **No external requests.** All fonts (system UI stack), icons (inline SVG) and charts are local. The CSP has `connect-src 'self'`. The service worker ignores any cross-origin request.
+- **Data safety.** Each change is written to IndexedDB before the UI updates. Deleting an application removes its interviews, follow-ups and activity in one transaction. Imports are validated record by record. Orphaned and malformed records are skipped and reported. The whole import is applied in a single transaction, so it either fully succeeds or changes nothing.
+- **Migrations.** `js/db.js` holds a `MIGRATIONS` map keyed by schema version. To change the schema, bump `DB_VERSION` and add a migration that only adds stores, indexes or transforms. Never delete data in a migration.
+- **Security.** All user content is HTML-escaped. Only `http(s)` links can be rendered as links. CSV cells that start with `= + - @` are neutralised to prevent formula injection.
+- **Connectivity indicator.** It uses `navigator.onLine` plus a small same-origin request that bypasses the cache, because browsers sometimes report "online" with no real connection.
+
+## Browser support and known limitations
+
+| Browser | Status |
+|---|---|
+| Chrome, Edge, Brave, Opera (desktop and Android) | Fully supported, including install. Tested in Chromium. |
+| Safari (macOS / iOS 16.4+) | Works offline. Install via **Add to Home Screen**. Safari can clear storage for sites not used for several weeks unless the app is added to the Home Screen, so back up regularly. |
+| Firefox | Works fully in a tab, offline included. Firefox desktop doesn't support installing PWAs. |
+
+- Private / incognito windows may block or wipe IndexedDB when closed. The app shows a clear message if storage is unavailable.
+- Native drag-and-drop doesn't exist on touch screens. Use each card's **Move to** menu.
+- Browsers cannot open local file paths, so local file references are saved as text you can copy. Store the file itself to open it from the app.
+- Notifications only work while the app is open (see above).
+- PDF export uses the browser's **Print > Save as PDF**.
+
+See [`docs/TESTING.md`](docs/TESTING.md) for the QA checklist and automated test results.
+
+## License
+
+Commercial product. Add your own licence and terms before selling.

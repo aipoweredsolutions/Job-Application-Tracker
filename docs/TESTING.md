@@ -1,0 +1,75 @@
+# JobTrack Pro – Testing Checklist
+
+## Automated end-to-end tests
+
+The automated suites live in `tools/tests/` and run in headless Chromium via Playwright. Each file is an `async (page) => {...}` function. `00-route.js` serves the app at `http://localhost:8123`, a secure context where service workers work. Run it first, then the numbered suites. Each suite resets the database itself. Against a real server, skip `00-route.js` and change the base URL.
+
+| Suite | Checks | Result (Chromium, Dec 2026) |
+|---|---|---|
+| `01-workflow.js` | First-launch welcome, guided wizard with validation, detail page, edit with validation, status change with note, activity log, interview prefill and auto-advance, follow-up template fill, dashboard counts, duplicate, archive, delete, search, IndexedDB persistence, no console errors | 28 / 28 pass |
+| `02-features.js` | Sample data, dashboard figures cross-checked against raw IndexedDB, every route renders, filters, sort, card view, drill-down links, pipeline drag-and-drop and "Move to" menu, calendar month navigation and opening events, career events, overdue follow-ups, reports, CSV export, JSON backup, duplicate-only import, clear-all, full restore | 40 / 40 pass |
+| `03-offline-import.js` | Merge never overwrites, content-based duplicate detection, invalid and orphan records skipped, rejection of non-backup files, document file storage, reload and download, full precache (36 files), offline reload, offline indicator, offline navigation, offline cold start, offline create persisting across reload, recovery when back online | 20 / 20 pass |
+| Service worker update (manual script) | New version installs and waits, the "Update now" prompt appears, the update applies and reloads, the old cache is deleted, and data is unchanged (16 applications before and after) | Pass |
+| Responsive check | 390 px and 1280–1440 px: no page-level horizontal scrolling on any route, mobile nav opens and closes, menu button hidden on desktop | Pass |
+
+## Manual QA checklist
+
+Tick each item on every release, in Chrome and Edge at minimum, plus Safari and Firefox if available.
+
+### Applications
+- [ ] Add an application via **Add application** and via **Guided add**
+- [ ] Required fields and invalid email, URL or salary range show inline errors
+- [ ] Edit an application. The change appears in the Activity timeline.
+- [ ] Duplicate. The copy is titled "(copy)" and has no applied date.
+- [ ] Archive. The application leaves the active list and appears under **Show > Archived**. Restore works.
+- [ ] Delete. The confirmation mentions linked interviews and follow-ups, and all of them are removed.
+- [ ] Change status from the table dropdown, the **Change status** dialog, and the pipeline. Each change is logged with a timestamp.
+- [ ] Search (multiple words), each filter, Clear filters, sorting, table and card views
+- [ ] CSV export opens correctly in Excel or Google Sheets (UTF-8, accents preserved)
+
+### Interviews, follow-ups and calendar
+- [ ] Add an interview from an application. The fields prefill, and the status can move to Interview.
+- [ ] The upcoming list is in chronological order. Past interviews are listed separately.
+- [ ] Changing an outcome is logged on the application.
+- [ ] Schedule a follow-up and fill it from a template. Copy works.
+- [ ] Overdue follow-ups show the red banner and badges.
+- [ ] Mark a follow-up done and then pending again.
+- [ ] Calendar: previous, next and today. Toggling event types works. Clicking each event type opens the right record. Clicking a day lists its events.
+- [ ] Export `.ics` and import it into a calendar app.
+
+### Other modules
+- [ ] Documents: add a reference only, add a stored file, open and download it, link it to applications, detach, delete
+- [ ] Notes: create in each category (STAR template), search, pin, edit, delete
+- [ ] Companies: auto-listed from applications, add research, recruiter contacts
+- [ ] Templates: Use (fills placeholders), Copy, Edit, Reset to default, New, Delete, Restore defaults
+- [ ] Salary tracker: multiple currencies stay separate. Offer compared with expectation.
+- [ ] Reports: check the figures by hand against a small data set. Print > Save as PDF looks clean.
+- [ ] Goals: edit them, and the progress bars update.
+- [ ] Settings: rename, recolour and reorder statuses, add a status, block deleting a status that is in use, theme switch
+
+### Data and backup
+- [ ] Export a backup with files. Import the same file in Merge mode: "Nothing new to import"
+- [ ] Edit a record, then import the old backup in Merge mode. The edit is **kept**.
+- [ ] Import in Replace mode. You get a double confirmation and the option to back up first.
+- [ ] Import an invalid or foreign JSON file. You get a clear error and nothing changes.
+- [ ] Delete all data. Typing DELETE is required, and the app returns to its first-run state.
+- [ ] Remove sample data. Only sample records are deleted.
+
+### PWA and offline
+- [ ] First online visit: **Settings > Install & offline** shows "Ready. Works without internet"
+- [ ] Install on desktop Chrome or Edge. The app opens in its own window.
+- [ ] Install on Android (Chrome) and iOS (Safari, Add to Home Screen)
+- [ ] Turn on airplane mode. The app opens, every page works, add, edit and delete work, and the indicator shows **Offline**.
+- [ ] Close and reopen the browser, then restart the device. The data is still there.
+- [ ] Deploy a change (run `node tools/stamp.js`) and reopen. The update prompt appears, "Update now" reloads, and the data is unchanged.
+- [ ] DevTools > Network: no requests to other origins
+
+### Accessibility
+- [ ] Every action works with the keyboard alone (Tab, Enter, Space, Esc). Focus is visible.
+- [ ] Screen reader announces page titles, dialog titles, form errors and toasts.
+- [ ] Respects `prefers-reduced-motion` and `prefers-color-scheme`.
+
+## Browser-specific notes
+- **Chromium:** fully supported. Notes on testing: `navigator.onLine` can stay `true` when the network is emulated as offline, so the app also checks connectivity with a request. Synthetic drag tests should dispatch drag events on the exact card element.
+- **Safari:** storage may be cleared after several weeks of non-use unless the app is installed to the Home Screen. `beforeinstallprompt` is not supported, so the in-app Install button is hidden. Users install via Share.
+- **Firefox desktop:** no PWA install. Everything else works.
