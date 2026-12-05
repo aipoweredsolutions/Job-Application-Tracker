@@ -1,0 +1,162 @@
+// Playwright E2E: notes, companies, templates, goals, status workflow editor, salary, theme, .ics, document references, demo removal.
+async (page) => {
+  const log = [];
+  const ok = (c, m) => (globalThis.__last = m, log.push((c ? 'PASS ' : 'FAIL ') + m));
+  const errs = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  const closed = () => page.waitForFunction(() => !document.querySelector('#modal').open);
+  try {
+    await page.goto('http://localhost:8123/');
+    await page.evaluate(async () => { for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); localStorage.clear(); await new Promise((r) => { const q = indexedDB.deleteDatabase('jobtrack-pro'); q.onsuccess = q.onerror = q.onblocked = r; }); });
+    await page.reload(); await page.waitForSelector('body[data-ready]');
+    await page.click('#wDemo'); await page.waitForSelector('.stat-grid');
+
+    // Notes: create STAR note (template prefill), search, pin, edit, delete
+    await page.goto('http://localhost:8123/#/notes');
+    await page.click('.page-actions [data-action=newNote]');
+    await page.selectOption('#f_category', 'STAR Examples');
+    ok((await page.inputValue('#f_body')).includes('SITUATION'), 'notes: STAR template prefilled');
+    await page.fill('#f_title', 'Handled a tough client');
+    await page.check('[name=pinned]');
+    await page.click('#modal [type=submit]'); await closed();
+    ok((await page.textContent('#noteList .note-card:first-child h3')).includes('Handled a tough client'), 'notes: pinned note shown first');
+    await page.fill('[data-input=noteFilter]', 'tough client');
+    ok(await page.locator('.note-card').count() === 1, 'notes: search');
+    await page.fill('[data-input=noteFilter]', '');
+    await page.click('[data-action=noteCat][data-c="Career Goals"]');
+    ok((await page.textContent('#noteList')).includes('empty') || await page.locator('.note-card').count() === 0, 'notes: category filter');
+    await page.click('[data-action=noteCat][data-c=""]');
+    await page.click('.note-card:has-text("Handled a tough client") [data-action=editNote]');
+    await page.fill('#f_title', 'Handled a tough client (edited)');
+    await page.click('#modal [type=submit]'); await closed();
+    ok((await page.textContent('#noteList')).includes('(edited)'), 'notes: edit');
+    await page.click('.note-card:has-text("(edited)") [data-action=editNote]');
+    await page.click('#modal [data-del]'); await page.click('#confirm-yes'); await closed();
+    ok(!(await page.textContent('#noteList')).includes('(edited)'), 'notes: delete');
+
+    // Companies: auto-listed from applications, create profile with research
+    await page.goto('http://localhost:8123/#/companies');
+    const cards = await page.locator('.company-card').count();
+    ok(cards >= 14, 'companies: auto-listed from applications (' + cards + ')');
+    await page.click('.company-card:has-text("Lumen Finance") [data-action=openCompany]');
+    await page.fill('#f_research', 'Fintech, 300 staff, strong data culture.');
+    await page.fill('#f_recruiterEmail', 'bad');
+    await page.click('#modal [type=submit]');
+    ok((await page.textContent('#e_recruiterEmail')).length > 0, 'companies: email validation');
+    await page.fill('#f_recruiterEmail', 'rec@lumen.example');
+    await page.click('#modal [type=submit]'); await closed();
+    ok((await page.textContent('.company-card:has-text("Lumen Finance")')).includes('Fintech'), 'companies: research saved');
+
+    // Templates: use (placeholders filled), edit, new, delete, restore defaults
+    await page.goto('http://localhost:8123/#/settings');
+    await page.fill('#s_name', 'Alex Morgan'); await page.press('#s_name', 'Tab');
+    await page.waitForTimeout(200);
+    await page.goto('http://localhost:8123/#/templates');
+    ok(await page.locator('.tpl-card').count() === 8, 'templates: 8 defaults');
+    await page.click('.tpl-card:has-text("Salary negotiation") [data-action=useTemplate]');
+    await page.selectOption('#u_app', { label: 'Project Manager — Atlas Robotics' });
+    const body = await page.inputValue('#u_body');
+    ok(body.includes('Atlas Robotics') && body.includes('Alex Morgan') && body.includes('Project Manager'), 'templates: placeholders filled incl. user name');
+    ok((await page.textContent('#u_warn')).includes('[target amount]'), 'templates: reminds to replace brackets');
+    await page.keyboard.press('Escape'); await closed();
+    await page.click('.tpl-card:has-text("Withdraw application") [data-action=editTemplate]');
+    await page.fill('#f_name', 'Withdraw politely');
+    await page.click('#modal [type=submit]'); await closed();
+    ok((await page.textContent('#view')).includes('Withdraw politely'), 'templates: edit');
+    await page.click('.page-actions [data-action=newTemplate]');
+    await page.fill('#f_name', 'Networking intro');
+    await page.fill('#f_body', 'Hi {{contact}}, I admire {{company}}.');
+    await page.click('#modal [type=submit]'); await closed();
+    ok(await page.locator('.tpl-card').count() === 9, 'templates: create');
+    await page.click('.tpl-card:has-text("Networking intro") [data-action=deleteTemplate]'); await page.click('#confirm-yes');
+    await page.click('.tpl-card:has-text("Post-interview thank-you") [data-action=deleteTemplate]'); await page.click('#confirm-yes');
+    await page.waitForTimeout(300);
+    await page.click('[data-action=restoreTemplates]'); await page.waitForTimeout(300);
+    ok(await page.locator('.tpl-card').count() === 8 && (await page.textContent('#view')).includes('Post-interview thank-you'), 'templates: delete + restore defaults');
+
+    // Goals
+    await page.goto('http://localhost:8123/#/dashboard');
+    await page.click('.card [data-action=editGoals]');
+    await page.fill('#f_weeklyGoal', '0');
+    await page.click('#modal [type=submit]');
+    ok((await page.textContent('#e_weeklyGoal')).length > 0, 'goals: validation');
+    await page.fill('#f_weeklyGoal', '3'); await page.fill('#f_monthlyGoal', '12');
+    await page.click('#modal [type=submit]'); await closed();
+    ok((await page.textContent('.goal')).includes('/ 3'), 'goals: saved and shown');
+
+    // Status workflow editor: rename (analytics keep working), add, block delete-in-use, delete unused, reorder
+    await page.goto('http://localhost:8123/#/settings');
+    const nameInput = page.locator('.status-editor li').nth(2).locator('input[type=text]');
+    await nameInput.fill('Submitted'); await nameInput.press('Tab'); await page.waitForTimeout(200);
+    await page.goto('http://localhost:8123/#/pipeline');
+    ok((await page.textContent('.board')).includes('Submitted'), 'statuses: rename reflected in pipeline');
+    await page.goto('http://localhost:8123/#/settings');
+    await page.click('[data-action=statusAdd]');
+    await page.fill('#f_name', 'Reference check'); await page.selectOption('#f_kind', 'interview');
+    await page.click('#modal [type=submit]'); await closed();
+    ok(await page.locator('.status-editor li').count() === 11, 'statuses: add');
+    await page.locator('.status-editor li').nth(2).locator('[data-action=statusDelete]').click();
+    await page.waitForTimeout(200);
+    ok((await page.textContent('#toasts')).includes('Move them to another status first'), 'statuses: delete blocked when in use');
+    const last = page.locator('.status-editor li').last();
+    await last.locator('[data-action=statusMove][data-d="-1"]').click(); await page.waitForTimeout(200);
+    ok((await page.locator('.status-editor li').nth(9).locator('input[type=text]').inputValue()) === 'Reference check', 'statuses: reorder');
+    await page.locator('.status-editor li:has(input[value="Reference check"]) [data-action=statusDelete]').click();
+    await page.click('#confirm-yes'); await page.waitForTimeout(200);
+    ok(await page.locator('.status-editor li').count() === 10, 'statuses: delete unused');
+
+    // Salary tracker
+    await page.goto('http://localhost:8123/#/salary');
+    const cur = await page.$$eval('.stack > .card h2', (h) => h.map((x) => x.textContent.split(' ')[0]));
+    ok(cur.includes('USD') && cur.includes('GBP') && cur.includes('EUR') && cur.includes('CAD'), 'salary: grouped per currency ' + cur.join(','));
+    ok((await page.textContent('#view')).includes('Offer $118,000'), 'salary: offer vs expectation shown');
+
+    // Theme toggle persists
+    await page.click('#themeBtn');
+    const t1 = await page.evaluate(() => document.documentElement.dataset.theme);
+    await page.reload(); await page.waitForSelector('body[data-ready]');
+    ok((await page.evaluate(() => document.documentElement.dataset.theme)) === t1, 'theme: persists across reload (' + t1 + ')');
+    await page.click('#themeBtn');
+
+    // .ics export
+    await page.goto('http://localhost:8123/#/calendar');
+    const [ics] = await Promise.all([page.waitForEvent('download'), page.click('[data-action=exportICS]')]);
+    ok(ics.suggestedFilename() === 'jobtrack-calendar.ics', 'calendar: .ics export');
+
+    // Document reference only + link from application detail
+    await page.goto('http://localhost:8123/#/documents');
+    await page.click('.page-actions [data-action=addDocument]');
+    await page.fill('#f_name', 'Certificate – AWS');
+    await page.selectOption('#f_type', 'Certificate');
+    await page.fill('#f_fileRef', 'C:/Users/me/certs/aws.pdf');
+    await page.click('#modal [type=submit]'); await closed();
+    ok((await page.textContent('#docRows')).includes('Local reference: C:/Users/me/certs/aws.pdf'), 'documents: local reference stored');
+    await page.selectOption('[data-change=docFilter]', 'Certificate');
+    ok(await page.locator('#docRows tbody tr').count() === 1, 'documents: type filter');
+
+    // Keyboard shortcuts
+    await page.goto('http://localhost:8123/#/applications');
+    await page.waitForTimeout(200);
+    await page.locator('body').click({ position: { x: 5, y: 300 } });
+    await page.keyboard.press('/');
+    ok(await page.evaluate(() => document.activeElement.id === 'appSearch'), 'keyboard: "/" focuses search');
+    await page.locator('#page-title').focus();
+    await page.keyboard.press('n');
+    ok((await page.textContent('#modal-title')) === 'Add application', 'keyboard: "n" opens add form');
+    await page.keyboard.press('Escape'); await closed();
+
+    // Remove demo data keeps user records
+    await page.click('#addBtn');
+    await page.fill('#f_title', 'My Real Job'); await page.fill('#f_company', 'Real Co');
+    await page.click('#modal [type=submit]'); await closed();
+    await page.goto('http://localhost:8123/#/settings');
+    await page.click('[data-action=removeDemo]'); await page.click('#confirm-yes');
+    await page.waitForTimeout(500);
+    const left = await page.evaluate(async () => (await import('/js/store.js')).state.applications.map((a) => a.title));
+    ok(left.length === 1 && left[0] === 'My Real Job', 'sample data removed, user data kept: ' + left.join(','));
+    ok(errs.length === 0, 'no page errors: ' + errs.join(' / '));
+  } catch (e) {
+    log.push('ERROR after "' + globalThis.__last + '": ' + e.message.split('\n')[0]);
+  }
+  return log.join('\n');
+}
