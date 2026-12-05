@@ -3,12 +3,7 @@
   var C = window.JOBTRACK_SITE || {};
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var safe = function (u) { return /^https:\/\//i.test(u || '') ? u : ''; };
 
-  // Without a store link the product is presented as free to use, so no price or refund is shown.
-  var selling = /^https:\/\//i.test(C.buyUrl || '');
-  if (!selling) $$('[data-sell-only]').forEach(function (el) { el.hidden = true; });
-  if (!selling) { C.price = ''; C.refundDays = 0; C.priceNote = 'Free to use in your browser.'; }
   $$('[data-cfg]').forEach(function (el) {
     var v = C[el.getAttribute('data-cfg')];
     if (v) el.textContent = v; else el.hidden = true;
@@ -17,26 +12,13 @@
 
   // App links: point at appUrl, or hide them all on a marketing-only site.
   var appUrl = C.appUrl === undefined ? 'app.html' : String(C.appUrl || '');
-  if (appUrl && !/^(https:\/\/|[\w./-]+$)/i.test(appUrl)) appUrl = 'app.html';
+  if (appUrl && !/^(https:\/\/[\w./-]+)$/.test(appUrl)) appUrl = 'app.html';
   $$('[data-app-link]').forEach(function (a) {
     if (!appUrl) a.hidden = true; else a.href = appUrl + (a.getAttribute('data-app-suffix') || '');
   });
 
-  // Buy buttons: go to the store if configured, otherwise straight into the app (never a dead link).
-  var buy = safe(C.buyUrl);
-  $$('[data-buy]').forEach(function (a) {
-    if (buy) {
-      a.href = buy;
-      a.rel = 'noopener';
-    } else if (a.closest('#pricing')) {
-      if (appUrl) { a.href = appUrl; a.textContent = 'Open JobTrack Pro'; } else a.hidden = true;
-    }
-  });
-
+  // Refund wording is used on legal/FAQ pages, not as a pricing section.
   var days = Number(C.refundDays) || 0;
-  $$('[data-refund]').forEach(function (el) {
-    if (days) el.textContent = days + '-day money-back guarantee.'; else el.hidden = true;
-  });
   $$('[data-refund-faq]').forEach(function (el) {
     el.textContent = days
       ? 'Yes. If JobTrack Pro is not right for you, ask for a refund within ' + days + ' days of purchase' + (C.supportEmail ? ' by emailing ' + C.supportEmail : '') + '.'

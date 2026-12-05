@@ -18,16 +18,16 @@ async (page) => {
     const L = pc;
     ok((await L.textContent('h1')).includes('Take control of your'), 'landing: hero headline');
     ok((await L.textContent('.lead')).includes('Every application. Every interview. Every opportunity. One place.'), 'landing: tagline');
-    for (const id of ['features', 'privacy', 'pricing', 'faq']) ok(await L.locator('#' + id).count() === 1, 'landing: section #' + id);
+    for (const id of ['features', 'privacy', 'faq']) ok(await L.locator('#' + id).count() === 1, 'landing: section #' + id);
+    ok(await L.locator('#pricing').count() === 0, 'landing: pricing section is removed');
+    ok(await L.locator('.nav a[href="#pricing"]').count() === 0, 'landing: no Pricing navigation link');
+    ok(!(await L.locator('body').textContent()).includes('Simple pricing'), 'landing: no pricing copy');
+    ok((await L.textContent('.hero [data-app-link]:not([data-app-suffix])')) === 'Open dashboard', 'landing: hero links directly to dashboard');
     ok((await L.getAttribute('.nav [data-open-app]', 'href')) === 'app.html', 'landing: nav links to the app');
-    ok(await L.isHidden('[data-cfg=price]') && (await L.textContent('#pricing [data-buy]')) === 'Open JobTrack Pro', 'landing: no store configured -> free wording, no dead link');
-    ok(await L.isHidden('[data-sell-only]'), 'landing: "pay once" badge hidden when not selling');
     await pc.close();
     // simulate a configured store (init script only on this tab)
-    await page.addInitScript(() => { Object.defineProperty(window, 'JOBTRACK_SITE', { configurable: true, set(v) { this.__c = Object.assign(v, { buyUrl: 'https://store.example/buy', supportEmail: 'help@seller.example', sellerName: 'Seller Ltd' }); }, get() { return this.__c; } }); });
+    await page.addInitScript(() => { Object.defineProperty(window, 'JOBTRACK_SITE', { configurable: true, set(v) { this.__c = Object.assign(v, { supportEmail: 'help@seller.example', sellerName: 'Seller Ltd' }); }, get() { return this.__c; } }); });
     await page.reload();
-    ok((await page.getAttribute('#pricing [data-buy]', 'href')) === 'https://store.example/buy', 'landing: buy button uses configured store link');
-    ok((await page.textContent('[data-cfg=price]')) === '$29' && await page.isVisible('[data-refund]'), 'landing: price + refund shown when selling');
     ok((await page.getAttribute('.foot [data-cfg-mail]', 'href')) === 'mailto:help@seller.example', 'landing: support email in footer');
     await page.goto('http://localhost:8123/terms.html');
     const terms = await page.textContent('.legal');
@@ -52,9 +52,9 @@ async (page) => {
     ok(await p2.locator('.side-foot a[href="./"]').count() === 0, '(sanity) landing has no app sidebar');
     await p2.goto('http://localhost:8123/app.html#/dashboard');
     await p2.waitForSelector('body[data-ready]');
-    ok(await p2.locator('.side-foot a[href="./"]').count() === 1, 'app sidebar links back to the landing page');
-    ok(await p2.locator('#homeLink[href="./"]').isVisible(), 'app top bar has a visible Home link');
-    ok(await p2.locator('[data-home-link]').getAttribute('href') === './', 'app menu has a Back to home link');
+    ok(await p2.locator('[data-home-link]').count() === 0, 'app has no lower Back to home sidebar link');
+    ok(await p2.locator('.side-foot a[href="./"]').count() === 0, 'app has no lower Home footer link');
+    ok(await p2.locator('#homeLink[href="./"]').isVisible(), 'app top bar has a visible Back to home link');
     await p2.click('#homeLink');
     ok((await p2.textContent('h1')).includes('Take control of your'), 'home link returns to landing page');
     await p2.goBack();

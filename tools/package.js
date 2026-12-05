@@ -53,21 +53,16 @@ const appUrlValid = !appUrl || isHttps(appUrl) || /^[\w./-]+$/.test(appUrl);
 const releaseErrors = [];
 const warnings = [];
 
-if (mode !== 'etsy' && !isHttps(cfg.buyUrl)) warnings.push('buyUrl is empty or invalid: the landing page will present the app as free.');
 if (!String(cfg.sellerName || '').trim()) warnings.push('sellerName is empty: Privacy and Terms use neutral wording ("the seller").');
 if (!isEmail(cfg.supportEmail)) warnings.push('supportEmail is missing or invalid: no reliable support contact is shown.');
 if (!String(cfg.sellerCountry || '').trim()) warnings.push('sellerCountry is empty: Terms do not name a governing law.');
-if (!String(cfg.price || '').trim()) warnings.push('price is empty: no purchase price is shown.');
 if (!isISODate(cfg.legalUpdated)) warnings.push('legalUpdated must be an ISO date such as 2026-12-05.');
 if (!appUrlValid) warnings.push('appUrl must be empty, a relative path, or an HTTPS URL.');
 
 if (release) {
-  const needsCheckout = mode !== 'etsy';
-  if (needsCheckout && !isHttps(cfg.buyUrl)) releaseErrors.push('buyUrl must be a real HTTPS checkout URL.');
   if (!String(cfg.sellerName || '').trim()) releaseErrors.push('sellerName is required.');
   if (!isEmail(cfg.supportEmail)) releaseErrors.push('supportEmail must be a valid monitored email address.');
   if (!String(cfg.sellerCountry || '').trim()) releaseErrors.push('sellerCountry is required.');
-  if (!String(cfg.price || '').trim()) releaseErrors.push('price is required.');
   if (!Number.isInteger(Number(cfg.refundDays)) || Number(cfg.refundDays) < 0) releaseErrors.push('refundDays must be a whole number of 0 or more.');
   if (!isISODate(cfg.legalUpdated)) releaseErrors.push('legalUpdated must be a valid YYYY-MM-DD date.');
   if (!appUrlValid) releaseErrors.push('appUrl is invalid.');
@@ -177,7 +172,7 @@ if (warnings.length) {
   warnings.forEach((w) => console.log('  - ' + w));
   console.log(mode === 'etsy'
     ? 'Use --release once your seller and legal details are complete.'
-    : 'Use --release once you have final seller and checkout details; it will fail until they are complete.');
+    : 'Use --release once you have final seller and legal details.');
 } else {
   if (mode === 'full' && appUrl === 'app.html') {
     console.log('\nNote: this full artifact exposes app.html publicly. That is suitable for an intentionally open app, not private buyer delivery.');

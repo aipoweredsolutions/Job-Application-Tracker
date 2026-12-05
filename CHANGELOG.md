@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Removed the pricing section and all price/checkout UI from the landing page.
+- Landing calls to action now link directly to the dashboard.
+- Home navigation is in the top bar only; lower sidebar/footer Home links were removed.
+- Added custom light/dark accent palettes and presets in Settings.
+- Replaced the generic sample dataset with teacher-focused school and education roles.
+
 ## 1.0.0 – 2026-12-05
 
 First release.

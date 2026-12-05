@@ -37,9 +37,8 @@ let current = { name: '', key: '' };
 function buildShell() {
   $('#sidebar').innerHTML = `<a class="brand" href="#/dashboard" aria-label="JobTrack Pro home"><img src="icons/icon.svg" width="34" height="34" alt=""><span><b>JobTrack</b> Pro</span></a>
     <nav aria-label="Main">${NAV.map((g) => `<div class="nav-group"><div class="nav-title">${g.group}</div>${g.items.map(([id, label, ic]) => `<a class="nav-link" href="#/${id}" data-nav="${id}">${icon(ic, 19)}<span>${label}</span>${id === 'followups' ? '<span class="nav-badge" id="navFollow" hidden></span>' : ''}</a>`).join('')}</div>`).join('')}
-      <div class="nav-group"><a class="nav-link" href="./" data-home-link>${icon('home', 19)}<span>Back to home</span></a>
-        <a class="nav-link" href="#/settings" data-nav="settings">${icon('settings', 19)}<span>Settings</span></a></div></nav>
-    <div class="side-foot"><p>${icon('shield', 15)} Your data stays on this device. Nothing is uploaded or synced.</p><small>v${APP_VERSION} · <a href="./">Home</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></small></div>`;
+      <div class="nav-group"><a class="nav-link" href="#/settings" data-nav="settings">${icon('settings', 19)}<span>Settings</span></a></div></nav>
+    <div class="side-foot"><p>${icon('shield', 15)} Your data stays on this device. Nothing is uploaded or synced.</p><small>v${APP_VERSION} · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></small></div>`;
 }
 
 let reachable = true;

@@ -9,7 +9,7 @@ The repository is a complete, ready-to-deploy product website:
 
 | Page | Purpose |
 |---|---|
-| `index.html` | Landing page (features, privacy, pricing, FAQ) linking into the app |
+| `index.html` | Landing page (features, privacy and FAQ) linking into the app, without pricing |
 | `app.html` | The JobTrack Pro app |
 | `privacy.html`, `terms.html` | Privacy Policy and Terms of Use / Licence |
 
@@ -39,7 +39,7 @@ The repository is a complete, ready-to-deploy product website:
 | **Goals** | Weekly and monthly application goals with progress bars. |
 | **Backup** | JSON export (optionally with files), JSON import with a preview and duplicate detection, merge or replace modes, CSV export, and delete-all behind a typed confirmation. |
 | **Backup reminder** | A banner with **Back up now** and **Remind me tomorrow**. It appears only when the user has their own data that isn't in a backup yet: never backed up, or the chosen interval (3, 7, 14 or 30 days, or off) has passed with changes since. Sample data never triggers it. |
-| **Landing page** | Minimal, responsive, light and dark landing page with a "Try with sample data" link, a pricing card wired to your store, and an FAQ. It works offline too. Persistent Dashboard links lead into the app, while the app has Home links back to the landing page. |
+| **Landing page** | Minimal, responsive, light and dark landing page with a "Try with sample data" link and FAQ. No pricing is displayed. Persistent Dashboard links lead into the app, and the app's top bar has a Back to home link. |
 | **PWA** | Installable, works offline, shows an online/offline indicator, and offers a safe in-app update prompt. |
 | **UX** | Welcome screen, quick-start checklist, removable sample data, empty states, toasts, confirmation dialogs, light, dark and system themes, custom light/dark accent colours and presets, independently editable status colours, keyboard shortcuts, responsive layout, accessible forms. |
 
@@ -51,7 +51,7 @@ Keyboard shortcuts: `/` focuses search, `n` adds an application, and `Esc` close
 
 JobTrack Pro is a folder of static files. It has no build step and no dependencies.
 
-1. Fill in `js/site-config.js` (store link, price, business name, support email). See [`docs/SELLING.md`](docs/SELLING.md).
+1. Fill in `js/site-config.js` (business name, support email, app location, refund period and legal date). See [`docs/SELLING.md`](docs/SELLING.md).
 2. Install the release-test dependency with `npm install`, then run `npm run test:e2e`.
 3. Run `node tools/package.js --mode full` for a review build, `--mode full --release` for a hosted paid release, `--mode landing --release` for a public marketing-only site, or `--mode etsy --release` for an Etsy buyer-download ZIP. See [`docs/SELLING.md`](docs/SELLING.md).
 4. Upload that folder to any static web host that serves **HTTPS**, for example Netlify, Cloudflare Pages, GitHub Pages or Vercel. Service workers, and therefore offline mode and installation, require HTTPS. The only exception is `http://localhost`.
@@ -120,7 +120,7 @@ sw.js                   Service worker: precache, cache-first shell, offline nav
 sw-manifest.js          Generated full-PWA precache list + version (tools/stamp.js; includes screenshots)
 css/styles.css          App design system, light/dark themes, responsive + print styles
 css/landing.css         Landing and legal page styles
-js/site-config.js       Seller settings (name, store link, price, support email, refund days)
+js/site-config.js       Seller settings (name, support email, app location, refund period)
 js/landing.js           Fills the landing/legal pages from site-config.js
 assets/screens/         Screenshots used on the landing page and for store listings
 icons/                  PNG (192, 512, maskable 512, apple-touch, favicon) + SVG

@@ -13,14 +13,11 @@ Edit **one file**: `js/site-config.js`.
 | `sellerName` | Your business or trading name | Footer, Privacy Policy, Terms |
 | `sellerCountry` | The law that governs your Terms, e.g. `England and Wales`, `the State of California` | Terms §9 |
 | `supportEmail` | A mailbox you check | Footer, Privacy, Terms, FAQ, the app's Settings page |
-| `buyUrl` | Your checkout link (must start with `https://`) | Every "Get JobTrack Pro" button |
-| `price` | Shown exactly as written, e.g. `$29`, `£24`, `€27` | Pricing card |
-| `priceNote` | e.g. `One-time payment. No subscription.` | Under the price |
-| `refundDays` | e.g. `14`, or `0` if you offer no refunds | Pricing card, FAQ, Terms §5 |
-| `appUrl` | `app.html`, or `''` (see section 2) | "Open app" and "Try with sample data" buttons |
+| `refundDays` | e.g. `14`, or `0` if you offer no refunds | FAQ and Terms §5 (no pricing appears on the site) |
+| `appUrl` | `app.html`, or `''` (see section 2) | Dashboard and "Try with sample data" links |
 | `legalUpdated` | Today's date, `YYYY-MM-DD` | Privacy and Terms |
 
-Empty fields are hidden or replaced with neutral wording, so the site never shows a broken link or a placeholder. Until you set `buyUrl`, the landing page presents the app as free.
+Empty fields are hidden or replaced with neutral wording, so the site never shows a broken link or a placeholder. No pricing is shown anywhere on the site; set your price in Etsy or your chosen store. The refund period is used only in legal/FAQ wording.
 
 Then build the right artifact:
 
@@ -46,10 +43,10 @@ JobTrack Pro has no server, so it **cannot verify licences**. Anyone who knows t
 ### Model A – Public landing page, separate buyer app (recommended)
 Best for non-technical buyers. It works on every device and installs as an app.
 
-1. Set a real `buyUrl`, then set `appUrl: ''` in `js/site-config.js`.
+1. Set `appUrl: ''` in `js/site-config.js` so no app links appear on the public landing site.
 2. Run `node tools/package.js --mode landing --release` and deploy **only** `dist/jobtrack-pro-landing/` to the public site, for example `jobtrackpro.com`. This artifact contains no app code or PWA files, so visitors cannot navigate to `app.html` there.
 3. For the buyer app URL, set `appUrl: 'app.html'` in `js/site-config.js`, run `node tools/package.js --mode full --release`, and deploy `dist/jobtrack-pro-full/` to an unguessable HTTPS address, for example `app-7f3k9q.netlify.app`.
-4. In your store, set the product delivery or redirect link to `https://<buyer-app-host>/app.html`.
+4. Deliver the app URL to buyers through your chosen store.
 
 Risk: a buyer could share the buyer URL. A static offline app cannot verify licences without a backend. This is the honest trade-off for a privacy-first, serverless product. You can use a new URL for future buyers, while existing installed copies keep working offline.
 
@@ -60,7 +57,7 @@ Set `appUrl: 'app.html'`, then run `node tools/package.js --mode full --release`
 
 Use the Etsy-specific buyer delivery pack:
 
-1. Fill in your legal seller name, country, support email, price, refund period and legal date in `js/site-config.js`. A checkout URL is optional for this ZIP-only delivery model.
+1. Fill in your legal seller name, country, support email, refund period and legal date in `js/site-config.js`. Set the actual price in Etsy, not in the app; there is no pricing section.
 2. Run `node tools/package.js --mode etsy --release`.
 3. Upload `dist/jobtrack-pro-etsy-v1.0.0.zip` to Etsy as the digital download. It contains `START_HERE.md`, which tells buyers how to host and install the PWA.
 4. Copy the title, description, buyer note and screenshot guidance from `docs/ETSY_LISTING.md` into the listing.

@@ -4,10 +4,9 @@
  * This is the ONLY file you need to edit before selling.
  * After editing, run:  node tools/stamp.js   (so installed copies update)
  *
- * Every field is optional. Empty fields are hidden gracefully:
- *  - no buyUrl  -> the pricing button opens the app instead of a store page
- *  - no price   -> the price line is hidden
+ * Every field is optional, but paid Etsy releases require seller identity, support and legal details.
  *  - no supportEmail -> contact lines are hidden
+ *  - appUrl controls where Open dashboard links point
  */
 window.JOBTRACK_SITE = {
   productName: 'JobTrack Pro',
@@ -27,11 +26,8 @@ window.JOBTRACK_SITE = {
   // in a --mode landing public marketing-only artifact, which has no service worker.
   enableOfflineLanding: true,
 
-  // Store checkout link (Gumroad, Lemon Squeezy, Paddle, Stripe Payment Link, Etsy, ...).
-  buyUrl: '',                // e.g. 'https://acme.gumroad.com/l/jobtrack-pro'
-  price: '$29',              // shown as-is; set to '' to hide
-  priceNote: 'One-time payment. No subscription.',
-  refundDays: 14,            // used in the Terms and FAQ; set to 0 if you do not offer refunds
+  // Refund period used only in the FAQ and Terms. Set the actual Etsy policy to match.
+  refundDays: 14,
 
   // Date the Privacy and Terms pages were last updated.
   legalUpdated: '2026-12-05',
