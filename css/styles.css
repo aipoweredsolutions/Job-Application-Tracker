@@ -1,18 +1,18 @@
 /* JobTrack Pro – premium navy & lavender design system. System fonts only (no external requests). */
 :root {
-  --bg: #f4f3fb; --surface: #fff; --surface-2: #f8f7fd; --text: #1c2040; --muted: #6a6f94; --border: #e4e2f2;
+  --bg: var(--user-bg, #f4f3fb); --surface: #fff; --surface-2: var(--user-surface-2, #f8f7fd); --text: #1c2040; --muted: #6a6f94; --border: var(--user-border, #e4e2f2);
   --navy: var(--user-navy, #2a3170); --primary: var(--user-primary, #2a3170); --primary-h: var(--user-primary-h, #38418d); --on-primary: var(--user-on-primary, #fff);
   --accent-default: #8b7cf6; --accent: var(--user-accent, var(--accent-default)); --accent-soft: color-mix(in srgb, var(--accent) 15%, #fff); --violet: #7c6cf0; --green: #14a37a; --blue: #3b82f6; --amber: #e59a1a; --red: #e0493e;
   --danger: #d6384b; --shadow: 0 1px 2px rgba(35,40,100,.06), 0 8px 24px -12px rgba(35,40,100,.18); --shadow-lg: 0 20px 50px -12px rgba(20,25,80,.35);
   --radius: 14px; --side: 262px;
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --sidebar-bg: linear-gradient(180deg, #1d2358 0%, #2a3170 60%, #3a3290 100%);
+  --sidebar-bg: linear-gradient(180deg, var(--user-sidebar-1, #1d2358) 0%, var(--user-sidebar-1, #2a3170) 60%, var(--user-sidebar-2, #3a3290) 100%);
   color-scheme: light;
 }
 [data-theme=dark] {
-  --bg: #0e1124; --surface: #171b38; --surface-2: #1d2245; --text: #e9eaf8; --muted: #9a9fc8; --border: #2a2f58;
+  --bg: var(--user-bg, #0e1124); --surface: #171b38; --surface-2: var(--user-surface-2, #1d2245); --text: #e9eaf8; --muted: #9a9fc8; --border: var(--user-border, #2a2f58);
   --primary: var(--user-primary, #8b7cf6); --primary-h: var(--user-primary-h, #9d90fa); --on-primary: var(--user-on-primary, #0e1124); --accent-default: #9d8fff; --accent: var(--user-accent, var(--accent-default)); --accent-soft: color-mix(in srgb, var(--accent) 22%, #171b38); --navy: var(--user-navy, #8fa0ff);
-  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6); --sidebar-bg: linear-gradient(180deg, #0b0e22, #151a40); color-scheme: dark;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6); --sidebar-bg: linear-gradient(180deg, var(--user-sidebar-1, #0b0e22), var(--user-sidebar-2, #151a40)); color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

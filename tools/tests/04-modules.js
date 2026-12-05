@@ -125,8 +125,12 @@ async (page) => {
     await page.waitForTimeout(200);
     let palette = await page.evaluate(() => JSON.parse(localStorage.getItem('jt_palette')));
     const themedButton = await page.evaluate(() => getComputedStyle(document.querySelector('.btn-primary')).backgroundColor);
+    const themedBackground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const themedSidebar = await page.evaluate(() => getComputedStyle(document.querySelector('.sidebar')).backgroundImage);
     ok(palette.light === '#0ea5e9' && palette.dark === '#38bdf8', 'colours: Ocean preset saved for light and dark');
     ok(themedButton === 'rgb(14, 165, 233)', 'colours: primary buttons visibly use the selected accent (' + themedButton + ')');
+    ok(themedBackground === 'rgb(241, 250, 254)', 'colours: page background uses the selected accent (' + themedBackground + ')');
+    ok(themedSidebar.includes('rgb(4, 50, 70)') && !themedSidebar.includes('rgb(29, 35, 88)'), 'colours: sidebar gradient uses a darkened accent (' + themedSidebar + ')');
     await page.locator('#s_accentLight').evaluate((el) => { el.value = '#d946ef'; el.dispatchEvent(new Event('change', { bubbles: true })); });
     await page.waitForTimeout(200);
     palette = await page.evaluate(() => JSON.parse(localStorage.getItem('jt_palette')));

@@ -68,15 +68,22 @@ export function applyPalette(resolvedTheme) {
   const stored = prefs.get('palette', {});
   const value = stored && HEX.test(stored[resolvedTheme] || '') ? String(stored[resolvedTheme]).toLowerCase() : '';
   const root = document.documentElement.style;
-  for (const name of ['--user-accent', '--user-primary', '--user-primary-h', '--user-on-primary', '--user-navy']) root.removeProperty(name);
+  const names = ['--user-accent', '--user-primary', '--user-primary-h', '--user-on-primary', '--user-navy', '--user-bg', '--user-surface-2', '--user-border', '--user-sidebar-1', '--user-sidebar-2'];
+  for (const name of names) root.removeProperty(name);
   if (!value) return;
   const accent = value;
-  const hover = mix(accent, resolvedTheme === 'dark' ? '#ffffff' : '#000000', 0.12);
+  const dark = resolvedTheme === 'dark';
+  const hover = mix(accent, dark ? '#ffffff' : '#000000', 0.12);
   root.setProperty('--user-accent', accent);
   root.setProperty('--user-primary', accent);
   root.setProperty('--user-primary-h', hover);
   root.setProperty('--user-on-primary', readableText(accent));
   root.setProperty('--user-navy', accent);
+  root.setProperty('--user-bg', mix(accent, dark ? '#0e1124' : '#ffffff', dark ? 0.88 : 0.94));
+  root.setProperty('--user-surface-2', mix(accent, dark ? '#171b38' : '#f8f7fd', dark ? 0.88 : 0.93));
+  root.setProperty('--user-border', mix(accent, dark ? '#2a2f58' : '#e4e2f2', dark ? 0.78 : 0.8));
+  root.setProperty('--user-sidebar-1', mix(accent, '#000000', dark ? 0.8 : 0.7));
+  root.setProperty('--user-sidebar-2', mix(accent, '#000000', dark ? 0.7 : 0.56));
 }
 
 export function setPalette(palette) {
