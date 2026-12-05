@@ -38,7 +38,7 @@ Other static hosts such as Cloudflare Pages, GitHub Pages and Vercel also work. 
 - The full JobTrack Pro website and app files
 - Landing, privacy and terms pages
 - PWA icons and offline functionality
-- Resume builder with Modern, Classic and Compact templates
+- Resume builder with six ATS-friendly templates (Modern, Classic, Professional, Executive, Minimal, Compact)
 - Sample data and documentation
 
 ## Support and licence

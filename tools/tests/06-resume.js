@@ -18,6 +18,34 @@ async (page) => {
     await page.goto('http://localhost:8123/app.html#/resumes');
     await page.waitForTimeout(200);
     ok((await page.textContent('#view')).includes('Create your first resume'), 'resume: empty state');
+    ok(await page.locator('.rt-card').count() === 6, 'templates: gallery shows six templates');
+    const ats = await page.evaluate(() => {
+      const ids = ['modern', 'classic', 'professional', 'executive', 'minimal', 'compact'];
+      const bad = [];
+      for (const id of ids) {
+        const sheet = document.querySelector(`.rt-card[data-template-card=${id}] .resume-sheet.tpl-${id}`);
+        if (!sheet) { bad.push(id + ': missing'); continue; }
+        if (sheet.querySelector('table, img, svg, canvas, iframe')) bad.push(id + ': non-text element');
+        for (const el of [sheet, ...sheet.querySelectorAll('*')]) {
+          const cs = getComputedStyle(el);
+          if (/flex|grid/.test(cs.display) || cs.float !== 'none' || cs.position === 'absolute' || cs.position === 'fixed' || +cs.columnCount > 1) { bad.push(id + ': layout on ' + el.tagName + '.' + el.className); break; }
+        }
+        const heads = [...sheet.querySelectorAll('h2')].map((h) => h.textContent.trim());
+        for (const h of ['Professional Summary', 'Work Experience', 'Education', 'Skills']) if (!heads.includes(h)) bad.push(id + ': no ' + h);
+        if (sheet.querySelectorAll('h1').length !== 1) bad.push(id + ': h1');
+        if (!sheet.querySelector('.rs-entry ul.rs-bullets li')) bad.push(id + ': bullets');
+      }
+      const fonts = new Set(ids.map((id) => getComputedStyle(document.querySelector(`.rt-card .tpl-${id}`)).fontFamily));
+      if (fonts.size < 3) bad.push('fonts not varied');
+      return bad;
+    });
+    ok(ats.length === 0, 'templates: all six are single-column text with standard headings ' + ats.join('; '));
+    await page.click('.rt-card[data-template-card=executive] [data-action=newResume]');
+    await page.waitForSelector('#f_fullName');
+    ok(await page.isChecked('input[name=template][value=executive]'), 'templates: "Use template" preselects it in the editor');
+    ok(await page.locator('input[name=template]').count() === 6, 'templates: editor offers six templates');
+    await page.click('#modal [data-close]');
+    await closed();
     await page.click('[data-action=newResume]');
     await page.waitForSelector('#f_fullName');
     await page.fill('#f_name', 'Mathematics Teacher Resume');
@@ -41,18 +69,34 @@ async (page) => {
     await edu.locator('[data-f=qualification]').fill('BSc Mathematics with QTS');
     await edu.locator('[data-f=school]').fill('University of Texas at Austin');
     await edu.locator('[data-f=end]').fill('2022');
-    await page.selectOption('#f_template', 'classic');
+    await page.check('input[name=template][value=classic]');
     await page.click('#modal [type=submit]');
     await closed();
     await page.waitForTimeout(400);
     ok(await page.locator('.resume-card').count() === 1, 'resume: created from the editor');
     ok((await page.textContent('.resume-card')).includes('Mathematics Teacher Resume'), 'resume: card shows name');
     await page.click('[data-action=previewResume]');
-    await page.waitForSelector('.resume-sheet');
-    const sheet = await page.textContent('.resume-sheet');
+    await page.waitForSelector('#modal .resume-sheet');
+    const sheet = await page.textContent('#modal .resume-sheet');
     ok(sheet.includes('Taylor Morgan') && sheet.includes('Riverdale High School') && sheet.includes('BSc Mathematics with QTS'), 'resume: preview includes details');
-    ok(await page.locator('.resume-sheet.tpl-classic').count() === 1, 'resume: selected classic template');
+    ok(await page.locator('#modal .resume-sheet.tpl-classic').count() === 1, 'resume: selected classic template');
     ok(sheet.includes('QTS, 2023') && sheet.includes('Differentiated instruction'), 'resume: skills and certifications rendered');
+    ok(await page.locator('#modal .rs-entry ul.rs-bullets li').count() === 2, 'resume: experience lines become bullet points');
+    ok(sheet.includes('Taylor Morgan') && sheet.includes('Work Experience') && sheet.includes('Professional Summary'), 'resume: standard ATS section headings');
+    await page.selectOption('#previewTpl', 'professional');
+    await page.waitForSelector('#modal .resume-sheet.tpl-professional');
+    await page.waitForTimeout(300);
+    ok(await page.evaluate(async () => (await import('/js/store.js')).state.resumes[0].template === 'professional'), 'templates: switching in preview saves the template');
+    ok((await page.textContent('.resume-card')).includes('Professional template'), 'templates: card shows the new template');
+    await page.evaluate(() => { window.__blobs = []; const orig = URL.createObjectURL; URL.createObjectURL = (b) => { window.__blobs.push(b); return orig.call(URL, b); }; });
+    await page.click('#modal [data-action=downloadResumeText]');
+    await page.waitForTimeout(150);
+    const txt = await page.evaluate(async () => (window.__blobs.at(-1) ? window.__blobs.at(-1).text() : ''));
+    ok(txt.startsWith('Taylor Morgan') && txt.includes('\nWORK EXPERIENCE\n') && txt.includes('- Mentored two new teachers.') && !txt.includes('<'), 'resume: plain-text export');
+    await page.click('#modal [data-action=downloadResume]');
+    await page.waitForTimeout(150);
+    const html = await page.evaluate(async () => window.__blobs.at(-1).text());
+    ok(html.includes('tpl-professional') && html.includes('.resume-sheet.tpl-professional') && !/<(table|img)\b/.test(html), 'resume: HTML download carries template styles');
     await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
     await page.click('#modal [data-action=printResume]');
     await page.waitForTimeout(150);

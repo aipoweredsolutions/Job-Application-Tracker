@@ -5,6 +5,7 @@
 - Removed the pricing section and all price/checkout UI from the landing page.
 - Landing calls to action now link directly to the dashboard.
 - Home navigation is in the top bar only; lower sidebar/footer Home links were removed.
+- Added six ATS-friendly resume templates (Modern, Classic, Professional, Executive, Minimal, Compact) with a template gallery, a template picker in the editor, a template switcher in the preview and a plain-text (.txt) export. Experience lines now print as bullet points and section headings use standard names such as "Work Experience" and "Professional Summary".
 - Added Resume Builder: multiple resumes, Modern/Classic/Compact templates, repeatable experience and education, skills, certifications, languages, app links, preview, print/save-as-PDF, HTML download and backup/restore.
 - Added IndexedDB schema v2 migration that preserves existing data and creates the resumes store.
 - Replaced the generic sample dataset with teacher-focused school and education roles.
