@@ -52,10 +52,11 @@ Keyboard shortcuts: `/` focuses search, `n` adds an application, and `Esc` close
 JobTrack Pro is a folder of static files. It has no build step and no dependencies.
 
 1. Fill in `js/site-config.js` (store link, price, business name, support email). See [`docs/SELLING.md`](docs/SELLING.md).
-2. Run `node tools/package.js`. It creates `dist/jobtrack-pro-site/` and a zip of it.
-3. Upload that folder to any static web host that serves **HTTPS**, for example Netlify, Cloudflare Pages, GitHub Pages or Vercel. Service workers, and therefore offline mode and installation, require HTTPS. The only exception is `http://localhost`.
+2. Install the release-test dependency with `npm install`, then run `npm run test:e2e`.
+3. Run `node tools/package.js --mode full` for a review build, or `node tools/package.js --mode full --release` when your seller settings are final. It creates `dist/jobtrack-pro-full/` and a zip.
+4. Upload that folder to any static web host that serves **HTTPS**, for example Netlify, Cloudflare Pages, GitHub Pages or Vercel. Service workers, and therefore offline mode and installation, require HTTPS. The only exception is `http://localhost`.
 
-Every path is relative, so the site also works from a subfolder, for example `https://example.com/jobtrack/`.
+For separate public landing and buyer-app deployments, follow the exact `--mode landing` / `--mode full` workflow in [`docs/SELLING.md`](docs/SELLING.md).
 
 ### Run locally
 
@@ -69,8 +70,9 @@ Opening the HTML files directly from disk (`file://`) does **not** work. Browser
 ### After changing any file
 
 ```bash
-node tools/package.js      # stamps a new cache version and rebuilds dist/
-node tools/make-icons.js   # only if you change the icon design
+node tools/package.js --mode full       # stamps a new cache version and builds the full artifact
+node tools/package.js --mode full --release # strict paid-release gate; fails if seller fields are incomplete
+node tools/make-icons.js                # only if you change the icon design
 ```
 
 `tools/stamp.js`, which `package.js` runs, hashes every site file. When any file changes, the hash changes, so installed copies detect the update and show **"A new version is ready – Update now"**. Updates never touch user data.
@@ -113,7 +115,7 @@ app.html                App shell (strict Content-Security-Policy, no inline scr
 privacy.html terms.html Legal pages, filled in from js/site-config.js
 manifest.webmanifest    PWA manifest (icons, maskable icon, shortcuts; starts at app.html)
 sw.js                   Service worker: precache, cache-first shell, offline navigation, safe updates
-sw-manifest.js          Generated precache list + version (tools/stamp.js)
+sw-manifest.js          Generated full-PWA precache list + version (tools/stamp.js; includes screenshots)
 css/styles.css          App design system, light/dark themes, responsive + print styles
 css/landing.css         Landing and legal page styles
 js/site-config.js       Seller settings (name, store link, price, support email, refund days)
@@ -127,11 +129,11 @@ js/stats.js             All analytics, derived from real records
 js/backup.js            JSON backup/restore (analyse > preview > atomic apply), CSV exports
 js/charts.js            Dependency-free SVG charts (area, bar, donut, ring, bars)
 js/views/*.js           One module per page
-tools/                  Dev-only scripts: package.js (release build), stamp.js, serve.js, make-icons.js, tests/
+tools/                  Dev/release scripts: package.js (full or landing-only artifact), run-e2e.mjs, stamp.js, serve.js, make-icons.js, tests/
 docs/                   SELLING.md (launch guide), TESTING.md (QA checklist and results)
 ```
 
-- **No external requests.** All fonts (system UI stack), icons (inline SVG) and charts are local. The CSP has `connect-src 'self'`. The service worker ignores any cross-origin request.
+- **No external requests.** All fonts (system UI stack), icons (inline SVG) and charts are local. The CSP has `connect-src 'self'`. The full PWA precaches the app, legal pages, landing page and local screenshots. The landing-only artifact deliberately has no service worker and is intended for a public marketing site. The service worker ignores any cross-origin request.
 - **Data safety.** Each change is written to IndexedDB before the UI updates. Deleting an application removes its interviews, follow-ups and activity in one transaction. Imports are validated record by record. Orphaned and malformed records are skipped and reported. The whole import is applied in a single transaction, so it either fully succeeds or changes nothing.
 - **Migrations.** `js/db.js` holds a `MIGRATIONS` map keyed by schema version. To change the schema, bump `DB_VERSION` and add a migration that only adds stores, indexes or transforms. Never delete data in a migration.
 - **Security.** All user content is HTML-escaped. Only `http(s)` links can be rendered as links. CSV cells that start with `= + - @` are neutralised to prevent formula injection.

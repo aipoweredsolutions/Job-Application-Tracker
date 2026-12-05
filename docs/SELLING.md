@@ -1,4 +1,5 @@
 # Selling JobTrack Pro – Launch Guide
+# Selling JobTrack Pro – Launch Guide
 
 This guide takes you from this repository to a live product page that takes payments. Allow about an hour.
 
@@ -22,16 +23,20 @@ Edit **one file**: `js/site-config.js`.
 
 Empty fields are hidden or replaced with neutral wording, so the site never shows a broken link or a placeholder. Until you set `buyUrl`, the landing page presents the app as free.
 
-Then run:
+Then build the right artifact:
 
 ```bash
-node tools/package.js
+# Development / review builds: warnings are shown but do not block output
+node tools/package.js --mode full
+node tools/package.js --mode landing
+
+# Paid-production builds: refuse to build until required seller details are present
+node tools/package.js --mode full --release
+node tools/package.js --mode landing --release
 ```
 
-This updates the offline cache version, checks your settings (it lists anything still empty), and creates:
-
-- `dist/jobtrack-pro-site/`: the folder to upload
-- `dist/jobtrack-pro-site-v1.0.0.zip`: the same folder, zipped
+`full` creates `dist/jobtrack-pro-full/` (landing, app, PWA and legal pages).
+`landing` creates `dist/jobtrack-pro-landing/` (public marketing and legal pages only; it physically excludes `app.html`, the PWA and all app code). Each folder also has a same-named zip in `dist/`.
 
 ---
 
@@ -39,22 +44,21 @@ This updates the offline cache version, checks your settings (it lists anything 
 
 JobTrack Pro has no server, so it **cannot verify licences**. Anyone who knows the app's address can use it. Client-side licence keys would be trivial to bypass, so the product doesn't pretend to have them. Choose the model that suits you:
 
-### Model A – Private link after purchase (recommended)
+### Model A – Public landing page, separate buyer app (recommended)
 Best for non-technical buyers. It works on every device and installs as an app.
 
-1. Deploy the site twice:
-   - **Public site** (e.g. `jobtrackpro.com`) with `appUrl: ''`. Visitors see only the landing, privacy and terms pages and the buy button.
-   - **App site** at a hard-to-guess address (e.g. `app-7f3k9q.netlify.app`) with `appUrl: 'app.html'`.
-2. In your store, set the product's delivery or redirect link to `https://<app site>/app.html`.
-3. Buyers open the link, click **Install**, and they're done.
+1. Set a real `buyUrl`, then set `appUrl: ''` in `js/site-config.js`.
+2. Run `node tools/package.js --mode landing --release` and deploy **only** `dist/jobtrack-pro-landing/` to the public site, for example `jobtrackpro.com`. This artifact contains no app code or PWA files, so visitors cannot navigate to `app.html` there.
+3. For the buyer app URL, set `appUrl: 'app.html'` in `js/site-config.js`, run `node tools/package.js --mode full --release`, and deploy `dist/jobtrack-pro-full/` to an unguessable HTTPS address, for example `app-7f3k9q.netlify.app`.
+4. In your store, set the product delivery or redirect link to `https://<buyer-app-host>/app.html`.
 
-Risk: a buyer could share the link. That's acceptable for most low-priced digital products. You can move the app to a new address for future buyers at any time, and existing installs keep working offline.
+Risk: a buyer could share the buyer URL. A static offline app cannot verify licences without a backend. This is the honest trade-off for a privacy-first, serverless product. You can use a new URL for future buyers, while existing installed copies keep working offline.
 
 ### Model B – Open app, paid support or "pay what you want"
-Keep `appUrl: 'app.html'` on a single public site. The landing page's **Try with sample data** button doubles as a free trial. This is simplest and best for building an audience, but anyone can use the app without paying.
+Set `appUrl: 'app.html'`, then run `node tools/package.js --mode full --release` and deploy `dist/jobtrack-pro-full/` to one public site. The landing page's **Try with sample data** button doubles as a free trial. This is simplest and best for building an audience, but anyone can use the app without paying.
 
 ### Model C – Sell the files (for technical buyers or resellers)
-Sell `dist/jobtrack-pro-site-v1.0.0.zip` as a download. Buyers must host it on HTTPS themselves. Opening `index.html` from a folder **does not work**, because browsers block the app's scripts and offline mode on `file://`. Say this clearly in the listing. This isn't suitable for typical job seekers.
+Sell `dist/jobtrack-pro-full-v1.0.0.zip` as a download. Buyers must host it on HTTPS themselves. Opening `index.html` from a folder **does not work**, because browsers block the app's scripts and offline mode on `file://`. Say this clearly in the listing. This isn't suitable for typical job seekers.
 
 ---
 
@@ -64,12 +68,12 @@ Any static host with HTTPS works. The site uses relative paths, so subfolders ar
 
 | Host | How |
 |---|---|
-| **Netlify Drop** | Drag `dist/jobtrack-pro-site/` onto https://app.netlify.com/drop |
+| **Netlify Drop** | Drag the relevant generated folder (`dist/jobtrack-pro-full/` or `dist/jobtrack-pro-landing/`) onto https://app.netlify.com/drop |
 | **Cloudflare Pages** | Create a project and upload the folder |
 | **GitHub Pages** | Repository Settings > Pages > choose the branch and `/ (root)` |
-| **Vercel** | `vercel deploy dist/jobtrack-pro-site` |
+| **Vercel** | `vercel deploy dist/jobtrack-pro-full` (or `dist/jobtrack-pro-landing`) |
 
-After deploying, open the site once, wait a few seconds, then switch off Wi-Fi and reload. Everything should still work.
+After deploying the **full** artifact, open the app once, wait a few seconds, then switch off Wi-Fi and reload. Everything should still work. The smaller public landing-only artifact intentionally does not install a service worker.
 
 ---
 
@@ -117,8 +121,14 @@ The automated tests (`docs/TESTING.md`) run in headless Chromium. Before taking 
 
 ## 7. Releasing updates
 
-1. Make your changes.
-2. Run `node tools/package.js`.
-3. Upload the new `dist/jobtrack-pro-site/` to the same address(es).
+1. Make your changes and update `CHANGELOG.md` plus `APP_VERSION` in `js/constants.js` when appropriate.
+2. Run the reproducible browser checks:
+   ```bash
+   npm install
+   npx playwright install chromium
+   npm run test:e2e
+   ```
+3. Run the appropriate strict release build (`node tools/package.js --mode full --release` or `--mode landing --release`).
+4. Upload the generated folder to the same address.
 
-Installed copies show **"A new version of JobTrack Pro is ready – Update now"** the next time they open online. User data is never touched by updates. Record changes in `CHANGELOG.md` and bump `APP_VERSION` in `js/constants.js` for releases.
+Installed copies show **"A new version of JobTrack Pro is ready – Update now"** the next time they open online. User data is never touched by updates.

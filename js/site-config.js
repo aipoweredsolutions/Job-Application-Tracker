@@ -23,6 +23,10 @@ window.JOBTRACK_SITE = {
   //               Use this when you deliver a private app link to buyers after purchase.
   appUrl: 'app.html',
 
+  // Keep true for a full site/app deployment. tools/package.js forces this to false
+  // in a --mode landing public marketing-only artifact, which has no service worker.
+  enableOfflineLanding: true,
+
   // Store checkout link (Gumroad, Lemon Squeezy, Paddle, Stripe Payment Link, Etsy, ...).
   buyUrl: '',                // e.g. 'https://acme.gumroad.com/l/jobtrack-pro'
   price: '$29',              // shown as-is; set to '' to hide

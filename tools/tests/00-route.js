@@ -2,7 +2,7 @@
 // (a secure context, so service workers work). Run this first in each session.
 async (page) => {
   const ctx = page.context();
-  const ROOT = '/projects/sandbox/Job-Application-Tracker';
+  const ROOT = globalThis.__JOBTRACK_ROOT__ || '/projects/sandbox/Job-Application-Tracker';
   const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', json: 'application/json' };
   await ctx.setOffline(false);
   await ctx.unrouteAll();

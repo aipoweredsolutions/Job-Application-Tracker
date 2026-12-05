@@ -1,0 +1,19 @@
+{
+  "name": "jobtrack-pro-release-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Release verification tools for JobTrack Pro",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test:e2e": "node tools/run-e2e.mjs",
+    "package:full": "node tools/package.js --mode full",
+    "package:landing": "node tools/package.js --mode landing",
+    "release:full": "node tools/package.js --mode full --release",
+    "release:landing": "node tools/package.js --mode landing --release"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

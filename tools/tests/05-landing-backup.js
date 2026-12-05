@@ -117,7 +117,7 @@ async (page) => {
     const keys = await p2.evaluate(async () => { const out = []; for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) out.push(new URL(r.url).pathname); return out; });
     const pre = await p2.evaluate(async () => (await (await fetch('/sw-manifest.js')).text()));
     ok(['./index.html', './app.html', './privacy.html', './terms.html', './js/site-config.js', './css/landing.css'].every((k) => pre.includes('"' + k + '"')), 'precache list includes landing, app and legal pages');
-    ok(!pre.includes('assets/'), 'landing screenshots are not in the precache list (smaller offline install)');
+    ok(['./assets/screens/dashboard-light.jpg', './assets/screens/dashboard-dark.jpg', './assets/screens/pipeline.jpg', './assets/screens/mobile.jpg'].every((k) => pre.includes('"' + k + '"')), 'precache list includes landing screenshots for a complete offline landing page');
     await p2.context().setOffline(true);
     await p2.goto('http://localhost:8123/privacy.html');
     ok((await p2.textContent('h1')) === 'Privacy Policy', 'offline: privacy page opens');

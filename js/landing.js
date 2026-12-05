@@ -67,6 +67,7 @@
     if (appUrl && localStorage.getItem('jt_welcomed')) $$('[data-open-app]').forEach(function (a) { a.textContent = 'Open my dashboard'; a.href = appUrl + '#/dashboard'; });
   } catch (e) { /* storage blocked: keep defaults */ }
 
-  // Cache the site for offline use, the same as the app.
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {});
+  // Full-site builds cache the landing and app for offline use. Landing-only marketing
+  // artifacts deliberately omit the service worker and set enableOfflineLanding to false.
+  if (C.enableOfflineLanding !== false && 'serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {});
 })();

@@ -8,8 +8,9 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
   const p = path.join(d, e.name);
   return e.isDirectory() ? walk(p) : [p];
 });
-// Landing screenshots (assets/) are not precached: they are only needed on the marketing page.
-const include = ['index.html', 'app.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'css', 'js', 'icons'];
+// Full PWA builds cache every local visual and functional asset, including the landing screenshots.
+// That makes the landing page truthful and complete on an offline cold start after installation.
+const include = ['index.html', 'app.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'css', 'js', 'icons', 'assets'];
 let files = [];
 for (const i of include) {
   const p = path.join(root, i);
