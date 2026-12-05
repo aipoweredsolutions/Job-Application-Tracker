@@ -1,7 +1,7 @@
 /* JobTrack Pro – premium navy & lavender design system. System fonts only (no external requests). */
 :root {
   --bg: #f4f3fb; --surface: #fff; --surface-2: #f8f7fd; --text: #1c2040; --muted: #6a6f94; --border: #e4e2f2;
-  --navy: #2a3170; --primary: #2a3170; --primary-h: #38418d; --on-primary: #fff;
+  --navy: var(--user-navy, #2a3170); --primary: var(--user-primary, #2a3170); --primary-h: var(--user-primary-h, #38418d); --on-primary: var(--user-on-primary, #fff);
   --accent-default: #8b7cf6; --accent: var(--user-accent, var(--accent-default)); --accent-soft: color-mix(in srgb, var(--accent) 15%, #fff); --violet: #7c6cf0; --green: #14a37a; --blue: #3b82f6; --amber: #e59a1a; --red: #e0493e;
   --danger: #d6384b; --shadow: 0 1px 2px rgba(35,40,100,.06), 0 8px 24px -12px rgba(35,40,100,.18); --shadow-lg: 0 20px 50px -12px rgba(20,25,80,.35);
   --radius: 14px; --side: 262px;
@@ -11,7 +11,7 @@
 }
 [data-theme=dark] {
   --bg: #0e1124; --surface: #171b38; --surface-2: #1d2245; --text: #e9eaf8; --muted: #9a9fc8; --border: #2a2f58;
-  --primary: #8b7cf6; --primary-h: #9d90fa; --on-primary: #0e1124; --accent-default: #9d8fff; --accent: var(--user-accent, var(--accent-default)); --accent-soft: color-mix(in srgb, var(--accent) 22%, #171b38); --navy: #8fa0ff;
+  --primary: var(--user-primary, #8b7cf6); --primary-h: var(--user-primary-h, #9d90fa); --on-primary: var(--user-on-primary, #0e1124); --accent-default: #9d8fff; --accent: var(--user-accent, var(--accent-default)); --accent-soft: color-mix(in srgb, var(--accent) 22%, #171b38); --navy: var(--user-navy, #8fa0ff);
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6); --sidebar-bg: linear-gradient(180deg, #0b0e22, #151a40); color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -21,7 +21,10 @@ body { margin: 0; font: 15px/1.5 var(--font); background: var(--bg); color: var(
 h1, h2, h3 { margin: 0; line-height: 1.25; letter-spacing: -.01em; }
 h1 { font-size: 1.7rem; } h2 { font-size: 1.05rem; margin-bottom: .75rem; } h3 { font-size: 1rem; }
 a { color: var(--primary); text-decoration: none; } a:hover { text-decoration: underline; }
-[data-theme=dark] a { color: #b3a9ff; }
+[data-theme=dark] a { color: var(--user-accent, #b3a9ff); }
+[data-theme=dark] .form-section legend { color: var(--accent); }
+[data-theme=dark] .count { color: var(--accent); }
+[data-theme=dark] .date-chip { color: var(--accent); }
 p { margin: 0 0 .6rem; } ul, ol { margin: 0; padding: 0; }
 code { background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; font-size: .85em; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
@@ -90,7 +93,7 @@ main { padding: 26px 28px 60px; max-width: 1400px; width: 100%; margin: 0 auto; 
 .icon-btn:hover { background: var(--accent-soft); color: var(--primary); } .icon-btn.danger:hover { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }
 .icon-btn:disabled { opacity: .3; cursor: default; }
 .link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--primary); cursor: pointer; text-align: left; } .link-btn:hover { text-decoration: underline; }
-[data-theme=dark] .link-btn { color: #b3a9ff; }
+[data-theme=dark] .link-btn { color: var(--user-accent, #b3a9ff); }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
 /* ---------- Badges / chips ---------- */

@@ -124,7 +124,9 @@ async (page) => {
     await page.click('[data-action=palettePreset][data-v=ocean]');
     await page.waitForTimeout(200);
     let palette = await page.evaluate(() => JSON.parse(localStorage.getItem('jt_palette')));
+    const themedButton = await page.evaluate(() => getComputedStyle(document.querySelector('.btn-primary')).backgroundColor);
     ok(palette.light === '#0ea5e9' && palette.dark === '#38bdf8', 'colours: Ocean preset saved for light and dark');
+    ok(themedButton === 'rgb(14, 165, 233)', 'colours: primary buttons visibly use the selected accent (' + themedButton + ')');
     await page.locator('#s_accentLight').evaluate((el) => { el.value = '#d946ef'; el.dispatchEvent(new Event('change', { bubbles: true })); });
     await page.waitForTimeout(200);
     palette = await page.evaluate(() => JSON.parse(localStorage.getItem('jt_palette')));

@@ -38,6 +38,21 @@ export const PALETTE_PRESETS = Object.freeze({
   amber: { label: 'Amber', light: '#d97706', dark: '#fbbf24' },
 });
 
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toHex = (channels) => '#' + channels.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+function mix(hex, target, amount) {
+  const a = rgb(hex), b = rgb(target);
+  return toHex(a.map((v, i) => v + (b[i] - v) * amount));
+}
+function readableText(hex) {
+  const channels = rgb(hex).map((v) => v / 255);
+  const linear = channels.map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+  const whiteContrast = 1.05 / (luminance + 0.05);
+  const darkContrast = (luminance + 0.05) / 0.05;
+  return whiteContrast >= darkContrast ? '#ffffff' : '#111827';
+}
+
 /** Return only safe six-digit colour values; malformed saved preferences never affect the UI. */
 export function getPalette() {
   const stored = prefs.get('palette', {});
@@ -51,9 +66,17 @@ export function getPalette() {
 
 export function applyPalette(resolvedTheme) {
   const stored = prefs.get('palette', {});
-  const accent = stored && HEX.test(stored[resolvedTheme] || '') ? stored[resolvedTheme].toLowerCase() : '';
-  if (accent) document.documentElement.style.setProperty('--user-accent', accent);
-  else document.documentElement.style.removeProperty('--user-accent');
+  const value = stored && HEX.test(stored[resolvedTheme] || '') ? String(stored[resolvedTheme]).toLowerCase() : '';
+  const root = document.documentElement.style;
+  for (const name of ['--user-accent', '--user-primary', '--user-primary-h', '--user-on-primary', '--user-navy']) root.removeProperty(name);
+  if (!value) return;
+  const accent = value;
+  const hover = mix(accent, resolvedTheme === 'dark' ? '#ffffff' : '#000000', 0.12);
+  root.setProperty('--user-accent', accent);
+  root.setProperty('--user-primary', accent);
+  root.setProperty('--user-primary-h', hover);
+  root.setProperty('--user-on-primary', readableText(accent));
+  root.setProperty('--user-navy', accent);
 }
 
 export function setPalette(palette) {
@@ -86,7 +109,11 @@ export function applyTheme(mode = prefs.get('theme', 'system')) {
   document.documentElement.dataset.themeMode = mode;
   applyPalette(resolvedTheme);
   const m = document.querySelector('meta[name=theme-color]');
-  if (m) m.content = dark ? '#0f1226' : '#2a3170';
+  if (m) {
+    const saved = prefs.get('palette', {});
+    const accent = saved && HEX.test(saved[resolvedTheme] || '') ? String(saved[resolvedTheme]).toLowerCase() : '';
+    m.content = accent || (dark ? '#0f1226' : '#2a3170');
+  }
 }
 export function setTheme(mode) {
   prefs.set('theme', mode);
