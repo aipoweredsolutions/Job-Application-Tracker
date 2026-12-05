@@ -38,14 +38,14 @@ async (page) => {
     await page.goto('http://localhost:8123/app.html#/companies');
     const cards = await page.locator('.company-card').count();
     ok(cards >= 14, 'companies: auto-listed from applications (' + cards + ')');
-    await page.click('.company-card:has-text("Lumen Finance") [data-action=openCompany]');
-    await page.fill('#f_research', 'Fintech, 300 staff, strong data culture.');
+    await page.click('.company-card:has-text("Lumen Learning Trust") [data-action=openCompany]');
+    await page.fill('#f_research', 'Education trust, 300 staff, strong data culture.');
     await page.fill('#f_recruiterEmail', 'bad');
     await page.click('#modal [type=submit]');
     ok((await page.textContent('#e_recruiterEmail')).length > 0, 'companies: email validation');
     await page.fill('#f_recruiterEmail', 'rec@lumen.example');
     await page.click('#modal [type=submit]'); await closed();
-    ok((await page.textContent('.company-card:has-text("Lumen Finance")')).includes('Fintech'), 'companies: research saved');
+    ok((await page.textContent('.company-card:has-text("Lumen Learning Trust")')).includes('Education trust'), 'companies: research saved');
 
     // Templates: use (placeholders filled), edit, new, delete, restore defaults
     await page.goto('http://localhost:8123/app.html#/settings');
@@ -54,9 +54,9 @@ async (page) => {
     await page.goto('http://localhost:8123/app.html#/templates');
     ok(await page.locator('.tpl-card').count() === 8, 'templates: 8 defaults');
     await page.click('.tpl-card:has-text("Salary negotiation") [data-action=useTemplate]');
-    await page.selectOption('#u_app', { label: 'Project Manager — Atlas Robotics' });
+    await page.selectOption('#u_app', { label: 'Assistant Principal — Atlas Public Schools' });
     const body = await page.inputValue('#u_body');
-    ok(body.includes('Atlas Robotics') && body.includes('Alex Morgan') && body.includes('Project Manager'), 'templates: placeholders filled incl. user name');
+    ok(body.includes('Atlas Public Schools') && body.includes('Alex Morgan') && body.includes('Assistant Principal'), 'templates: placeholders filled incl. user name');
     ok((await page.textContent('#u_warn')).includes('[target amount]'), 'templates: reminds to replace brackets');
     await page.keyboard.press('Escape'); await closed();
     await page.click('.tpl-card:has-text("Withdraw application") [data-action=editTemplate]');

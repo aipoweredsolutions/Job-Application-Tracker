@@ -58,7 +58,7 @@ async (page) => {
   await page.waitForTimeout(200);
   await page.click('th [data-key=title]');
   const first = await page.textContent('tbody tr:first-child .app-link');
-  ok(first === 'Backend Engineer', 'sort by title asc: ' + first);
+  ok(first === 'Admissions Coordinator', 'sort by title asc: ' + first);
   await page.click('[data-action=appView][data-v=cards]');
   ok(await page.locator('.app-card').count() === 14, 'card view');
   // Status kind filter from dashboard link
