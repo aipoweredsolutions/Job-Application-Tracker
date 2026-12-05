@@ -2,7 +2,7 @@
 :root {
   --bg: #f4f3fb; --surface: #fff; --surface-2: #f8f7fd; --text: #1c2040; --muted: #6a6f94; --border: #e4e2f2;
   --navy: #2a3170; --primary: #2a3170; --primary-h: #38418d; --on-primary: #fff;
-  --accent: #8b7cf6; --accent-soft: #ece9fe; --violet: #7c6cf0; --green: #14a37a; --blue: #3b82f6; --amber: #e59a1a; --red: #e0493e;
+  --accent-default: #8b7cf6; --accent: var(--user-accent, var(--accent-default)); --accent-soft: color-mix(in srgb, var(--accent) 15%, #fff); --violet: #7c6cf0; --green: #14a37a; --blue: #3b82f6; --amber: #e59a1a; --red: #e0493e;
   --danger: #d6384b; --shadow: 0 1px 2px rgba(35,40,100,.06), 0 8px 24px -12px rgba(35,40,100,.18); --shadow-lg: 0 20px 50px -12px rgba(20,25,80,.35);
   --radius: 14px; --side: 262px;
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
@@ -11,7 +11,7 @@
 }
 [data-theme=dark] {
   --bg: #0e1124; --surface: #171b38; --surface-2: #1d2245; --text: #e9eaf8; --muted: #9a9fc8; --border: #2a2f58;
-  --primary: #8b7cf6; --primary-h: #9d90fa; --on-primary: #0e1124; --accent: #9d8fff; --accent-soft: #2a2760; --navy: #8fa0ff;
+  --primary: #8b7cf6; --primary-h: #9d90fa; --on-primary: #0e1124; --accent-default: #9d8fff; --accent: var(--user-accent, var(--accent-default)); --accent-soft: color-mix(in srgb, var(--accent) 22%, #171b38); --navy: #8fa0ff;
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -12px rgba(0,0,0,.6); --sidebar-bg: linear-gradient(180deg, #0b0e22, #151a40); color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -289,3 +289,21 @@ dialog.modal::backdrop { background: rgba(15,18,50,.55); backdrop-filter: blur(3
 .backup-bar { flex-wrap: wrap; } .backup-bar > div:not(.backup-actions) { flex: 1 1 320px; }
 .backup-actions { display: flex; gap: 8px; flex: none !important; }
 .side-foot a { color: #cfd0f5 !important; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Appearance palette controls ---------- */
+.palette-field { margin-top: 16px; }
+.palette-field > .help { margin: 2px 0 10px; }
+.palette-presets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.palette-preset { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--muted); padding: 7px 4px; font: inherit; font-size: .69rem; font-weight: 600; cursor: pointer; }
+.palette-preset:hover { background: var(--surface-2); color: var(--text); }
+.palette-preset.on { border-color: var(--accent); color: var(--primary); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
+.palette-preset i { width: 24px; height: 14px; border-radius: 99px; background: linear-gradient(90deg, var(--light) 50%, var(--dark) 50%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.palette-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.palette-inputs label { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; color: var(--muted); font-size: .82rem; font-weight: 600; }
+.palette-inputs label > span { display: inline-flex; align-items: center; gap: 7px; }
+.palette-inputs label i { width: 13px; height: 13px; border-radius: 50%; background: var(--swatch, var(--accent)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); }
+.palette-inputs input[type=color] { width: 32px; height: 28px; flex: none; }
+.palette-preview { display: flex; align-items: center; gap: 8px; margin-top: 10px; border-radius: 9px; padding: 7px 9px; background: color-mix(in srgb, var(--preview) 13%, var(--surface)); color: var(--text); font-size: .78rem; }
+.palette-preview > span { width: 12px; height: 12px; border-radius: 50%; background: var(--preview); }
+.palette-preview em { margin-left: auto; color: var(--muted); font-style: normal; }
+@media (max-width: 640px) { .palette-presets { grid-template-columns: repeat(5, minmax(44px, 1fr)); } .palette-inputs { grid-template-columns: 1fr; } }

@@ -3,12 +3,18 @@ import { esc, $, fmtBytes, fmtDateTime, uid } from '../util.js';
 import { icon } from '../icons.js';
 import { KINDS, DEFAULT_STATUSES, APP_VERSION } from '../constants.js';
 import { field, opts, formModal, openModal, closeModal, confirmBox, toast, pageHeader, readForm } from '../ui.js';
-import { actions, changes, prefs, setTheme, pwa, rerender, go } from '../core.js';
+import { actions, changes, prefs, setTheme, getPalette, setPalette, resetPalette, PALETTE_PRESETS, pwa, rerender, go } from '../core.js';
 import { exportBackup, parseBackup, analyzeImport, applyImport, exportApplicationsCSV, clearEverything, STORE_LABELS } from '../backup.js';
 import { loadDemo, removeDemo, demoCounts } from '../seed.js';
 import { notificationNotice } from './followups.js';
 
 const badge = (ok, yes, no) => `<span class="chip ${ok ? 'chip-ok' : 'chip-warn'}">${ok ? yes : no}</span>`;
+
+const samePalette = (a, b) => a.light.toLowerCase() === b.light.toLowerCase() && a.dark.toLowerCase() === b.dark.toLowerCase();
+const paletteButtons = (palette) => `<div class="palette-presets" role="group" aria-label="Accent colour presets">${Object.entries(PALETTE_PRESETS).map(([id, preset]) => {
+  const selected = samePalette(palette, preset);
+  return `<button type="button" class="palette-preset ${selected ? 'on' : ''}" data-action="palettePreset" data-v="${id}" aria-pressed="${selected}" title="Use ${esc(preset.label)} accent"><i style="--light:${esc(preset.light)};--dark:${esc(preset.dark)}"></i><span>${esc(preset.label)}</span></button>`;
+}).join('')}</div>`;
 
 function statusRows() {
   const list = statuses();
@@ -27,6 +33,7 @@ function statusRows() {
 export function render() {
   const s = state.settings;
   const mode = prefs.get('theme', 'system');
+  const palette = getPalette();
   const demo = demoCounts();
   const demoN = Object.values(demo).reduce((a, b) => a + b, 0);
   const sw = 'serviceWorker' in navigator;
@@ -37,6 +44,16 @@ export function render() {
     <div class="field"><label for="s_name">Your name</label><input id="s_name" value="${esc(s.userName)}" data-change="setName" autocomplete="name"><small class="help">Used to greet you and sign email templates. Stored only on this device.</small></div>
     <fieldset class="field"><legend>Theme</legend><div class="seg" role="radiogroup" aria-label="Theme">
       ${[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([v, l]) => `<button role="radio" aria-checked="${mode === v}" class="${mode === v ? 'on' : ''}" data-action="theme" data-v="${v}">${l}</button>`).join('')}</div></fieldset>
+    <fieldset class="field palette-field"><legend>Colour accent</legend>
+      <p class="help">Choose a preset or set separate custom accents for light and dark mode. This changes highlights, charts and focus states. Application status colours are managed separately below.</p>
+      ${paletteButtons(palette)}
+      <div class="palette-inputs">
+        <label for="s_accentLight"><span><i style="background:${esc(palette.light)}"></i> Light mode</span><input id="s_accentLight" type="color" value="${esc(palette.light)}" data-change="accentColour" data-mode="light" aria-label="Light mode accent colour"></label>
+        <label for="s_accentDark"><span><i style="background:${esc(palette.dark)}"></i> Dark mode</span><input id="s_accentDark" type="color" value="${esc(palette.dark)}" data-change="accentColour" data-mode="dark" aria-label="Dark mode accent colour"></label>
+      </div>
+      <div class="palette-preview" style="--preview:${esc(document.documentElement.dataset.theme === 'dark' ? palette.dark : palette.light)}"><span></span><b>Preview</b><em>Current theme accent</em></div>
+      <div class="btn-row"><button class="btn btn-sm btn-ghost" data-action="paletteReset" ${palette.custom ? '' : 'disabled'}>${icon('refresh', 15)} Reset to default colours</button></div>
+    </fieldset>
     <div class="field"><label>Application goals</label><p class="small muted">${s.weeklyGoal} per week · ${s.monthlyGoal} per month</p><button class="btn btn-sm" data-action="editGoals">Edit goals</button></div>
   </section>
 
@@ -115,6 +132,30 @@ changes.backupEvery = async (el) => {
   toast(Number(el.value) ? 'Backup reminder updated.' : 'Backup reminders turned off.', 'info');
 };
 changes.setName = async (el) => { await saveSettings({ userName: el.value.trim() }, { silent: true }); toast('Name saved.'); };
+changes.accentColour = (el) => {
+  const colour = String(el.value || '').toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(colour) || !['light', 'dark'].includes(el.dataset.mode)) {
+    toast('Choose a valid colour.', 'error');
+    return;
+  }
+  const palette = getPalette();
+  palette[el.dataset.mode] = colour;
+  setPalette(palette);
+  toast(`${el.dataset.mode === 'light' ? 'Light' : 'Dark'} accent updated.`);
+  rerender();
+};
+actions.palettePreset = (el) => {
+  const preset = PALETTE_PRESETS[el.dataset.v];
+  if (!preset) return;
+  setPalette(preset);
+  toast(`${preset.label} accent applied.`);
+  rerender();
+};
+actions.paletteReset = () => {
+  resetPalette();
+  toast('Default accent colours restored.', 'info');
+  rerender();
+};
 actions.theme = (el) => { setTheme(el.dataset.v); rerender(); };
 actions.focusImport = () => $('#importFile').click();
 actions.persist = async () => {

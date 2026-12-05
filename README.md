@@ -41,7 +41,7 @@ The repository is a complete, ready-to-deploy product website:
 | **Backup reminder** | A banner with **Back up now** and **Remind me tomorrow**. It appears only when the user has their own data that isn't in a backup yet: never backed up, or the chosen interval (3, 7, 14 or 30 days, or off) has passed with changes since. Sample data never triggers it. |
 | **Landing page** | Minimal, responsive, light and dark landing page with a "Try with sample data" link, a pricing card wired to your store, and an FAQ. It works offline too. |
 | **PWA** | Installable, works offline, shows an online/offline indicator, and offers a safe in-app update prompt. |
-| **UX** | Welcome screen, quick-start checklist, removable sample data, empty states, toasts, confirmation dialogs, light, dark and system themes, keyboard shortcuts, responsive layout, accessible forms. |
+| **UX** | Welcome screen, quick-start checklist, removable sample data, empty states, toasts, confirmation dialogs, light, dark and system themes, custom light/dark accent colours and presets, independently editable status colours, keyboard shortcuts, responsive layout, accessible forms. |
 
 Keyboard shortcuts: `/` focuses search, `n` adds an application, and `Esc` closes dialogs and the mobile menu.
 

@@ -118,6 +118,29 @@ async (page) => {
     ok((await page.evaluate(() => document.documentElement.dataset.theme)) === t1, 'theme: persists across reload (' + t1 + ')');
     await page.click('#themeBtn');
 
+    // Accent palette: presets, independent light/dark custom colours, reload persistence and reset.
+    await page.goto('http://localhost:8123/app.html#/settings');
+    const appliedStatusColour = await page.locator('.status-editor li').nth(2).locator('input[type=color]').inputValue();
+    await page.click('[data-action=palettePreset][data-v=ocean]');
+    await page.waitForTimeout(200);
+    let palette = await page.evaluate(() => JSON.parse(localStorage.getItem('jt_palette')));
+    ok(palette.light === '#0ea5e9' && palette.dark === '#38bdf8', 'colours: Ocean preset saved for light and dark');
+    await page.locator('#s_accentLight').evaluate((el) => { el.value = '#d946ef'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+    await page.waitForTimeout(200);
+    palette = await page.evaluate(() => JSON.parse(localStorage.getItem('jt_palette')));
+    ok(palette.light === '#d946ef' && await page.locator('.status-editor li').nth(2).locator('input[type=color]').inputValue() === appliedStatusColour, 'colours: custom light accent does not change status colours');
+    await page.click('[data-action=theme][data-v=dark]');
+    await page.waitForTimeout(100);
+    ok(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) === '#38bdf8', 'colours: dark mode uses its own accent');
+    await page.locator('#s_accentDark').evaluate((el) => { el.value = '#14b8a6'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+    await page.waitForTimeout(200);
+    await page.reload(); await page.waitForSelector('body[data-ready]');
+    ok(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()) === '#14b8a6', 'colours: custom dark accent survives reload');
+    await page.click('[data-action=paletteReset]');
+    await page.waitForTimeout(150);
+    ok(await page.evaluate(() => !localStorage.getItem('jt_palette') && getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() === '#9d8fff'), 'colours: reset restores default dark accent');
+    await page.click('[data-action=theme][data-v=light]');
+
     // .ics export
     await page.goto('http://localhost:8123/app.html#/calendar');
     const [ics] = await Promise.all([page.waitForEvent('download'), page.click('[data-action=exportICS]')]);
