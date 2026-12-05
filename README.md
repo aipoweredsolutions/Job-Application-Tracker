@@ -39,7 +39,7 @@ The repository is a complete, ready-to-deploy product website:
 | **Goals** | Weekly and monthly application goals with progress bars. |
 | **Backup** | JSON export (optionally with files), JSON import with a preview and duplicate detection, merge or replace modes, CSV export, and delete-all behind a typed confirmation. |
 | **Backup reminder** | A banner with **Back up now** and **Remind me tomorrow**. It appears only when the user has their own data that isn't in a backup yet: never backed up, or the chosen interval (3, 7, 14 or 30 days, or off) has passed with changes since. Sample data never triggers it. |
-| **Landing page** | Minimal, responsive, light and dark landing page with a "Try with sample data" link, a pricing card wired to your store, and an FAQ. It works offline too. |
+| **Landing page** | Minimal, responsive, light and dark landing page with a "Try with sample data" link, a pricing card wired to your store, and an FAQ. It works offline too. Persistent Dashboard links lead into the app, while the app has Home links back to the landing page. |
 | **PWA** | Installable, works offline, shows an online/offline indicator, and offers a safe in-app update prompt. |
 | **UX** | Welcome screen, quick-start checklist, removable sample data, empty states, toasts, confirmation dialogs, light, dark and system themes, custom light/dark accent colours and presets, independently editable status colours, keyboard shortcuts, responsive layout, accessible forms. |
 

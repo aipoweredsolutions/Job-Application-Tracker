@@ -48,10 +48,18 @@ async (page) => {
     ok(!(await p2.evaluate(() => document.querySelector('#modal').open)), 'demo link skips the welcome dialog');
     await p2.goto('http://localhost:8123/');
     ok((await p2.textContent('.nav [data-open-app]')) === 'Open my dashboard', 'landing: returning user sees "Open my dashboard"');
+    ok(await p2.locator('.nav [data-app-link]').count() >= 2, 'landing: explicit Dashboard navigation is available');
     ok(await p2.locator('.side-foot a[href="./"]').count() === 0, '(sanity) landing has no app sidebar');
     await p2.goto('http://localhost:8123/app.html#/dashboard');
     await p2.waitForSelector('body[data-ready]');
     ok(await p2.locator('.side-foot a[href="./"]').count() === 1, 'app sidebar links back to the landing page');
+    ok(await p2.locator('#homeLink[href="./"]').isVisible(), 'app top bar has a visible Home link');
+    ok(await p2.locator('[data-home-link]').getAttribute('href') === './', 'app menu has a Back to home link');
+    await p2.click('#homeLink');
+    ok((await p2.textContent('h1')).includes('Take control of your'), 'home link returns to landing page');
+    await p2.goBack();
+    await p2.waitForSelector('body[data-ready]');
+    ok(p2.url().includes('/app.html#/dashboard'), 'browser Back returns to the dashboard');
 
     // ---------- Backup reminder ----------
     ok((await (async () => (await p2.isVisible('#backupBar')))()) === false, 'backup reminder: hidden with sample data only');

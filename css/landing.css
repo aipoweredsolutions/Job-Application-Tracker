@@ -32,6 +32,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .nav nav { display: flex; gap: 24px; margin-left: auto; }
 .nav nav a, .foot nav a { text-decoration: none; color: var(--muted); font-size: .94rem; font-weight: 500; }
 .nav nav a:hover, .foot nav a:hover { color: var(--text); }
+.nav nav .nav-dashboard { color: var(--primary); font-weight: 700; }
+.nav nav .nav-dashboard:hover { color: var(--accent); }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 600; font-size: .95rem; padding: 11px 20px; border-radius: 12px; text-decoration: none; border: 1px solid transparent; transition: transform .15s, box-shadow .15s, background .15s; white-space: nowrap; }
