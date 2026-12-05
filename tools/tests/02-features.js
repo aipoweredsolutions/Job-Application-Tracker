@@ -37,7 +37,7 @@ async (page) => {
   ok(await page.locator('.insights li').count() >= 2, 'insights generated');
 
   // Visit every route, check headings and no errors
-  for (const r of ['applications', 'pipeline', 'interviews', 'followups', 'calendar', 'documents', 'notes', 'companies', 'templates', 'salary', 'reports', 'settings', 'dashboard']) {
+  for (const r of ['applications', 'pipeline', 'interviews', 'followups', 'calendar', 'documents', 'resumes', 'notes', 'companies', 'templates', 'salary', 'reports', 'settings', 'dashboard']) {
     await page.goto('http://localhost:8123/app.html#/' + r);
     await page.waitForTimeout(150);
     const h = await page.textContent('h1');

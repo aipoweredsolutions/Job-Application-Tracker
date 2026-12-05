@@ -5,7 +5,8 @@
 - Removed the pricing section and all price/checkout UI from the landing page.
 - Landing calls to action now link directly to the dashboard.
 - Home navigation is in the top bar only; lower sidebar/footer Home links were removed.
-- Added custom light/dark accent palettes and presets in Settings. Presets visibly change primary buttons, links, page background, sidebar gradients, highlights and charts, with accessible button text contrast.
+- Added Resume Builder: multiple resumes, Modern/Classic/Compact templates, repeatable experience and education, skills, certifications, languages, app links, preview, print/save-as-PDF, HTML download and backup/restore.
+- Added IndexedDB schema v2 migration that preserves existing data and creates the resumes store.
 - Replaced the generic sample dataset with teacher-focused school and education roles.
 
 ## 1.0.0 – 2026-12-05

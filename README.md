@@ -31,6 +31,7 @@ The repository is a complete, ready-to-deploy product website:
 | **Follow-ups** | Schedule follow-ups, write messages, start from a template, copy to clipboard, and mark done or pending. Overdue items are highlighted. |
 | **Calendar** | Month view of deadlines, assessments, interviews, follow-ups and career events. Each type can be toggled. Clicking an item opens its record. Exports to `.ics` for Google, Apple or Outlook calendars. |
 | **Documents** | Resumes, cover letters, portfolios, certificates and other files. Stores either a local file reference or the file itself in IndexedDB. Documents link to applications. Nothing is uploaded. |
+| **Resume builder** | Create multiple resume versions with contact details, summary, repeatable work experience and education, skills, certifications and languages. Choose Modern, Classic or Compact, add an accent, link resumes to applications, preview, duplicate, print or save as PDF, and download HTML. Resumes are included in backups and work offline. |
 | **Career notes** | Categories for general notes, company research, interview prep, common questions, STAR examples (with a template), goals, skills and strategy. Notes can be searched and pinned. |
 | **Company research** | Profiles with website, industry, size, research notes and recruiter contacts. Companies from your applications appear automatically. |
 | **Email templates** | Eight editable templates: follow-up, status check, interview confirmation, thank-you, rescheduling, offer acceptance, negotiation and withdrawal. Placeholders fill in automatically. You can copy the text or open it in your email app. |
@@ -130,7 +131,8 @@ js/store.js             In-memory state mirrored to IndexedDB, validation, statu
 js/stats.js             All analytics, derived from real records
 js/backup.js            JSON backup/restore (analyse > preview > atomic apply), CSV exports
 js/charts.js            Dependency-free SVG charts (area, bar, donut, ring, bars)
-js/views/*.js           One module per page
+js/views/*.js           One module per page, including the Resume Builder
+js/db.js                IndexedDB wrapper with additive v1-to-v2 migration for resumes
 tools/                  Dev/release scripts: package.js (full or landing-only artifact), run-e2e.mjs, stamp.js, serve.js, make-icons.js, tests/
 docs/                   SELLING.md (launch guide), ETSY_LISTING.md (Etsy copy), TESTING.md (QA checklist and results)
 START_HERE.md           Buyer-friendly deployment guide included in full and Etsy packages

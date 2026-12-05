@@ -27,7 +27,7 @@ export async function loadDemo() {
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   const t = today();
   const rec = (o) => ({ id: uid(), demo: true, createdAt: Date.now(), updatedAt: Date.now(), ...o });
-  const out = { applications: [], interviews: [], followups: [], documents: [], notes: [], companies: [], events: [], activity: [] };
+  const out = { applications: [], interviews: [], followups: [], documents: [], notes: [], companies: [], events: [], activity: [], resumes: [] };
   const byCompany = {};
   const statusName = (id) => state.settings.statuses.find((s) => s.id === id)?.name || id;
   const kindOf = (id) => state.settings.statuses.find((s) => s.id === id)?.kind;
@@ -112,6 +112,21 @@ export async function loadDemo() {
     rec({ title: 'District teacher recruitment fair', date: addDays(t, 9), notes: 'Sample event. Prepare copies of your teaching CV and a short introduction.' }),
     rec({ title: 'Teaching CV and application workshop', date: addDays(t, 14), notes: '' }),
   );
+  out.resumes.push(rec({
+    name: 'Mathematics Teacher – sample resume', template: 'modern', accent: '#2a3170', fullName: 'Alex Morgan', role: 'Mathematics Teacher',
+    email: 'alex.morgan@example.com', phone: '', location: 'Austin, TX', website: '', linkedin: 'https://www.linkedin.com/in/example',
+    summary: 'Student-centred mathematics teacher with six years of classroom experience. Skilled at making abstract concepts practical, using assessment to adapt teaching and building positive relationships with families.',
+    experience: [
+      { id: uid(), title: 'Mathematics Teacher', company: 'Riverdale High School', location: 'Austin, TX', start: 'Aug 2022', end: '', current: true, details: 'Plan and teach algebra and geometry to classes of 25–30 students.\nUse formative assessment to adjust instruction for mixed-attainment groups.\nMentor two new teachers through the school induction programme.' },
+      { id: uid(), title: 'Student Teacher', company: 'Northside School', location: 'Austin, TX', start: 'Sep 2021', end: 'Jun 2022', current: false, details: 'Delivered lessons across two year groups and contributed to curriculum planning.' },
+    ],
+    education: [{ id: uid(), qualification: 'BSc Mathematics with QTS', school: 'University of Texas at Austin', location: 'Austin, TX', start: '2018', end: '2022', details: '' }],
+    skills: 'Algebra, Geometry, Formative assessment, Differentiated instruction, Classroom management',
+    certifications: 'Qualified Teacher Status (QTS)\nSafeguarding Level 2',
+    languages: 'English, Spanish',
+    appIds: [app('Willow Creek Academy').id],
+    createdAt: Date.now() - 30 * DAY, updatedAt: Date.now() - 2 * DAY,
+  }));
 
   for (const [store, list] of Object.entries(out)) await db.putMany(store, list);
   await loadAll();
@@ -122,7 +137,7 @@ export async function loadDemo() {
 
 export function demoCounts() {
   const c = {};
-  for (const s of ['applications', 'interviews', 'followups', 'documents', 'notes', 'companies', 'events', 'activity']) {
+  for (const s of ['applications', 'interviews', 'followups', 'documents', 'notes', 'companies', 'events', 'activity', 'resumes']) {
     c[s] = state[s].filter((r) => r.demo).length;
   }
   return c;
@@ -130,7 +145,7 @@ export function demoCounts() {
 
 export async function removeDemo() {
   const ops = [];
-  for (const s of ['applications', 'interviews', 'followups', 'documents', 'notes', 'companies', 'events', 'activity']) {
+  for (const s of ['applications', 'interviews', 'followups', 'documents', 'notes', 'companies', 'events', 'activity', 'resumes']) {
     state[s].filter((r) => r.demo).forEach((r) => ops.push({ store: s, op: 'delete', key: r.id }));
   }
   await db.atomicWrite(ops);

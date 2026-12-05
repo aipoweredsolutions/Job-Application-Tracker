@@ -1,9 +1,9 @@
 // IndexedDB layer: versioned schema, safe incremental migrations, promise API.
 export const DB_NAME = 'jobtrack-pro';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 export const DATA_STORES = [
-  'applications', 'interviews', 'followups', 'documents', 'notes', 'companies', 'events', 'activity', 'templates',
+  'applications', 'interviews', 'followups', 'documents', 'notes', 'companies', 'events', 'activity', 'templates', 'resumes',
 ];
 export const ALL_STORES = [...DATA_STORES, 'meta'];
 
@@ -21,6 +21,10 @@ const MIGRATIONS = {
       if (['interviews', 'followups', 'activity'].includes(name)) s.createIndex('appId', 'appId');
     }
     db.createObjectStore('meta', { keyPath: 'key' });
+  },
+  2(db) {
+    // Additive migration: keeps every existing store and record, and adds Resume Builder storage.
+    if (!db.objectStoreNames.contains('resumes')) db.createObjectStore('resumes', { keyPath: 'id' });
   },
 };
 

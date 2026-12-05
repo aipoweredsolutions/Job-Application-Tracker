@@ -7,7 +7,7 @@ import { uid, today, isISODate, isEmail, isHttpUrl, norm } from './util.js';
 
 export const state = {
   applications: [], interviews: [], followups: [], documents: [], notes: [], companies: [], events: [], activity: [],
-  templates: [], settings: {},
+  templates: [], resumes: [], settings: {},
 };
 
 export const DEFAULT_SETTINGS = {
@@ -184,6 +184,7 @@ export const RECORD_CHECKS = {
   events: (r) => isStr(r.title) && isISODate(r.date),
   activity: (r) => isStr(r.appId) && isStr(r.text ?? '') && typeof r.ts === 'number',
   templates: (r) => isStr(r.name) && isStr(r.body ?? ''),
+  resumes: (r) => isStr(r.name) && isStr(r.fullName ?? '') && Array.isArray(r.experience ?? []) && Array.isArray(r.education ?? []),
 };
 
 /** Keys used to detect duplicates beyond an identical id. */
@@ -197,4 +198,5 @@ export const DUP_KEYS = {
   events: (r) => `${norm(r.title)}|${r.date}`,
   activity: (r) => `${r.appId}|${r.ts}|${r.text}`,
   templates: (r) => norm(r.name),
+  resumes: (r) => `${norm(r.name)}|${norm(r.fullName)}|${r.updatedAt || 0}`,
 };

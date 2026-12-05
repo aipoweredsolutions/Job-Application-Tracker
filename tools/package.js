@@ -121,7 +121,7 @@ if (mode === 'landing') {
 // Validate the actual artifact, not merely source files.
 const required = mode === 'landing'
   ? ['index.html', 'privacy.html', 'terms.html', 'css/landing.css', 'js/site-config.js', 'js/landing.js']
-  : ['index.html', 'app.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'sw.js', 'sw-manifest.js', 'js/app.js', 'css/styles.css', 'js/site-config.js', 'START_HERE.md'];
+  : ['index.html', 'app.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'sw.js', 'sw-manifest.js', 'js/app.js', 'css/styles.css', 'js/site-config.js', 'js/views/resumes.js', 'START_HERE.md'];
 const missing = required.filter((rel) => !fs.existsSync(path.join(out, rel)));
 if (mode === 'landing') {
   for (const forbidden of ['app.html', 'manifest.webmanifest', 'sw.js', 'sw-manifest.js', 'js/app.js', 'css/styles.css']) {

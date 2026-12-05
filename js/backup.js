@@ -6,10 +6,10 @@ import { blobToBase64, base64ToBlob, download, toCSV, today } from './util.js';
 
 export const BACKUP_FORMAT = 'jobtrack-pro-backup';
 export const BACKUP_VERSION = 1;
-const ORDER = ['applications', 'companies', 'interviews', 'followups', 'documents', 'notes', 'events', 'activity', 'templates'];
+const ORDER = ['applications', 'companies', 'interviews', 'followups', 'documents', 'notes', 'events', 'activity', 'templates', 'resumes'];
 export const STORE_LABELS = {
   applications: 'Applications', companies: 'Companies', interviews: 'Interviews', followups: 'Follow-ups', documents: 'Documents',
-  notes: 'Notes', events: 'Career events', activity: 'Activity log', templates: 'Email templates',
+  notes: 'Notes', events: 'Career events', activity: 'Activity log', templates: 'Email templates', resumes: 'Resumes',
 };
 
 export async function buildBackup({ includeFiles = true } = {}) {
@@ -87,6 +87,7 @@ export function analyzeImport(backup, mode = 'merge') {
       } catch { r.invalid++; continue; }
       if (rec.appId && idMap[rec.appId]) rec.appId = idMap[rec.appId];
       if (s === 'documents') rec.appIds = (Array.isArray(rec.appIds) ? rec.appIds : []).map((a) => idMap[a] || a);
+      if (s === 'resumes') rec.appIds = (Array.isArray(rec.appIds) ? rec.appIds : []).map((a) => idMap[a] || a);
       const key = DUP_KEYS[s](rec);
       if (ids[s].has(rec.id) || keys[s].has(key)) {
         r.duplicates++;
@@ -111,6 +112,7 @@ export function analyzeImport(backup, mode = 'merge') {
     rep[s].invalid += dropped;
   }
   fresh.documents.forEach((d) => (d.appIds = d.appIds.filter((a) => appIds.has(a))));
+  fresh.resumes.forEach((r) => (r.appIds = (Array.isArray(r.appIds) ? r.appIds : []).filter((a) => appIds.has(a))));
   for (const s of ORDER) rep[s].added = fresh[s].length;
   return { rep, fresh, mode, totalAdded: ORDER.reduce((n, s) => n + fresh[s].length, 0), idMap };
 }
@@ -194,7 +196,7 @@ export function exportFollowupsCSV() {
 
 // ---- Backup reminder -------------------------------------------------------------
 const DAY = 86400000;
-const USER_STORES = ['applications', 'interviews', 'followups', 'documents', 'notes', 'companies', 'events'];
+const USER_STORES = ['applications', 'interviews', 'followups', 'documents', 'notes', 'companies', 'events', 'resumes'];
 
 /**
  * Decides whether to remind the user to back up. Rules:

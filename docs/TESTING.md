@@ -17,10 +17,12 @@ Run a single suite with `npm run test:e2e -- 05-landing-backup`. The runner serv
 | Suite | Checks | Result (Chromium, Dec 2026) |
 |---|---|---|
 | `01-workflow.js` | First-launch welcome, guided wizard with validation, detail page, edit with validation, status change with note, activity log, interview prefill and auto-advance, follow-up template fill, dashboard counts, duplicate, archive, delete, search, IndexedDB persistence, no console errors | 28 / 28 pass |
-| `02-features.js` | Sample data, dashboard figures cross-checked against raw IndexedDB, every route renders, filters, sort, card view, drill-down links, pipeline drag-and-drop and "Move to" menu, calendar month navigation and opening events, career events, overdue follow-ups, reports, CSV export, JSON backup, duplicate-only import, clear-all, full restore | 40 / 40 pass |
-| `03-offline-import.js` | Merge never overwrites, content-based duplicate detection, invalid and orphan records skipped, rejection of non-backup files, document file storage, reload and download, full precache (46 local files including landing screenshots), offline reload, offline indicator, offline navigation, offline cold start, offline create persisting across reload, recovery when back online | 20 / 20 pass |
+| `02-features.js` | Sample data, dashboard figures cross-checked against raw IndexedDB, every route renders, filters, sort, card view, drill-down links, pipeline drag-and-drop and "Move to" menu, calendar month navigation and opening events, career events, overdue follow-ups, reports, CSV export, JSON backup, duplicate-only import, clear-all, full restore | 41 / 41 pass |
+| `03-offline-import.js` | Merge never overwrites, content-based duplicate detection, invalid and orphan records skipped, rejection of non-backup files, document file storage, reload and download, full precache (47 local files including landing screenshots and Resume Builder), offline reload, offline indicator, offline navigation, offline cold start, offline create persisting across reload, recovery when back online | 20 / 20 pass |
 | `04-modules.js` | Notes (STAR template, pin, search, category, edit, delete), companies (auto-list, research, validation), templates (fill incl. user name, bracket reminder, edit, create, delete, restore defaults), goals, status workflow editor (rename, add, reorder, delete blocked when in use), salary per currency, theme persistence, light/dark colour accent presets and custom colours, visible primary-button, page-background and sidebar palette application, status-colour isolation, reset and reload persistence, `.ics` export, document references and type filter, keyboard shortcuts, removing sample data while keeping user data | 40 / 40 pass |
 | `05-landing-backup.js` | Landing page sections and tagline, removal of pricing links and copy, app links, explicit dashboard navigation and top-bar-only Back to home navigation, support email from `site-config.js`, Terms and Privacy filled in, "Try with sample data" opens the app with demo data, "Open my dashboard" for returning users, backup reminder rules (sample data only, brand-new data, never backed up, snooze survives reload, Back up now, no changes since backup, stale with changes, off and 14-day settings), precache list, landing and legal pages offline | 38 / 38 pass |
+| `06-resume.js` | Empty state, create resume with repeatable experience and education, validation, all resume fields, Classic template selection, preview, print and print-media output, cleanup, duplicate, delete, reload persistence, JSON backup inclusion | 15 / 15 pass |
+| `07-migration.js` | Existing v1 IndexedDB upgrades additively to v2, resumes store created, existing application preserved and visible | 4 / 4 pass |
 | Service worker update (manual script) | New version installs and waits, the "Update now" prompt appears, the update applies and reloads, the old cache is deleted, and data is unchanged (16 applications before and after) | Pass |
 | Responsive check | 390 px and 1280–1440 px: no page-level horizontal scrolling on any route, mobile nav opens and closes, menu button hidden on desktop | Pass |
 
@@ -58,6 +60,17 @@ Tick each item on every release, in Chrome and Edge at minimum, plus Safari and 
 - [ ] Reports: check the figures by hand against a small data set. Print > Save as PDF looks clean.
 - [ ] Goals: edit them, and the progress bars update.
 - [ ] Settings: rename, recolour and reorder statuses; add a status; block deletion of a status in use; switch themes; choose every colour preset; set independent light and dark custom accents; reload to confirm persistence; reset to defaults; confirm a status colour did not change.
+
+### Resume builder
+- [ ] Create a resume with name, target role, contact details, summary, skills, certifications and languages
+- [ ] Add, edit and remove multiple experience and education entries
+- [ ] Try Modern, Classic and Compact templates and change the accent
+- [ ] Link a resume to applications and confirm it appears on the resume card
+- [ ] Preview, duplicate, delete and reload to confirm persistence
+- [ ] Print / Save PDF includes all sections; check A4 page breaks and colours
+- [ ] Download HTML and open it in a browser
+- [ ] Export a backup and confirm the resume is included
+- [ ] Confirm an existing v1 database upgrades without losing applications
 
 ### Landing page and selling
 - [ ] With your real `js/site-config.js`: the landing page shows no Pricing link or pricing text, the hero links to Dashboard, support and legal details are correct, and the footer shows your support email.

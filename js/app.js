@@ -20,15 +20,16 @@ import * as documents from './views/documents.js';
 import * as notes from './views/notes.js';
 import * as companies from './views/companies.js';
 import * as templates from './views/templates.js';
+import * as resumes from './views/resumes.js';
 import * as salary from './views/salary.js';
 import * as reports from './views/reports.js';
 import * as settings from './views/settings.js';
 
-const ROUTES = { dashboard, applications, pipeline, interviews, followups, calendar, documents, notes, companies, templates, salary, reports, settings };
+const ROUTES = { dashboard, applications, pipeline, interviews, followups, calendar, documents, notes, companies, templates, resumes, salary, reports, settings };
 
 const NAV = [
   { group: 'Track', items: [['dashboard', 'Dashboard', 'home'], ['applications', 'Applications', 'briefcase'], ['pipeline', 'Pipeline', 'kanban'], ['interviews', 'Interviews', 'chat'], ['followups', 'Follow-ups', 'bell'], ['calendar', 'Calendar', 'calendar']] },
-  { group: 'Prepare', items: [['documents', 'Documents', 'file'], ['notes', 'Career notes', 'note'], ['companies', 'Companies', 'building'], ['templates', 'Email templates', 'mail']] },
+  { group: 'Prepare', items: [['documents', 'Documents', 'file'], ['resumes', 'Resume builder', 'file'], ['notes', 'Career notes', 'note'], ['companies', 'Companies', 'building'], ['templates', 'Email templates', 'mail']] },
   { group: 'Understand', items: [['salary', 'Salary tracker', 'dollar'], ['reports', 'Reports', 'chart']] },
 ];
 

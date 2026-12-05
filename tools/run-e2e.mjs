@@ -22,7 +22,7 @@ import { chromium } from 'playwright';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 globalThis.__JOBTRACK_ROOT__ = root;
 const fixturesDir = path.join(root, 'tools', 'tests');
-const all = ['00-route.js', '01-workflow.js', '02-features.js', '03-offline-import.js', '04-modules.js', '05-landing-backup.js'];
+const all = ['00-route.js', '01-workflow.js', '02-features.js', '03-offline-import.js', '04-modules.js', '05-landing-backup.js', '06-resume.js', '07-migration.js'];
 const requested = process.argv.slice(2).map((name) => name.endsWith('.js') ? name : `${name}.js`);
 const fixtures = requested.length ? ['00-route.js', ...requested.filter((n) => n !== '00-route.js')] : all;
 
