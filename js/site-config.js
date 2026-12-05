@@ -18,9 +18,9 @@ window.JOBTRACK_SITE = {
   supportEmail: '',          // e.g. 'support@acme.example'
 
   // Where the app lives, relative to this page or a full https:// URL.
-  //  'app.html' -> landing page links straight into the app (free trial / open model)
-  //  ''         -> landing page is marketing only: no "Open app" or "Try" links.
-  //               Use this when you deliver a private app link to buyers after purchase.
+  //  'app.html' -> landing page links straight into the app (open deployment or Etsy buyer package)
+  //  ''         -> landing page is marketing only; required for a public --mode landing artifact.
+  //               Use this with a separate private buyer full-app URL.
   appUrl: 'app.html',
 
   // Keep true for a full site/app deployment. tools/package.js forces this to false

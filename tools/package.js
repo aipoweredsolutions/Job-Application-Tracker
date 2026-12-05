@@ -3,14 +3,16 @@
  * Build a deployable JobTrack Pro release.
  *
  *   node tools/package.js                         # full site, warnings only (development)
- *   node tools/package.js --mode full --release   # paid full-site release: validates seller settings
+ *   node tools/package.js --mode full --release    # paid full-site release: validates seller settings
  *   node tools/package.js --mode landing --release # public marketing-only release: no app files
+ *   node tools/package.js --mode etsy --release    # Etsy buyer-download ZIP with START_HERE guide
  *
  * Modes:
  *   full    Landing, app, legal pages and PWA. Use for an open app or a private buyer app URL.
  *   landing Marketing and legal pages only. The app code, manifest and service worker are omitted.
+ *   etsy    A full buyer-download package with START_HERE.md and no seller-only development guides.
  *
- * Output is dist/jobtrack-pro-{full|landing}/ and a same-named ZIP.
+ * Output is dist/jobtrack-pro-{full|landing|etsy}/ and a same-named ZIP.
  * No dependencies: this uses Node's standard library only.
  */
 const fs = require('fs');
@@ -26,13 +28,14 @@ const mode = modeAt >= 0 ? process.argv[modeAt + 1] : 'full';
 const release = args.has('--release');
 const help = args.has('--help') || args.has('-h');
 
-if (help || !['full', 'landing'].includes(mode)) {
+if (help || !['full', 'landing', 'etsy'].includes(mode)) {
   console.log(`Usage:
-  node tools/package.js [--mode full|landing] [--release]
+  node tools/package.js [--mode full|landing|etsy] [--release]
 
   full     = landing, app, legal pages and PWA
   landing  = public marketing/legal site only; app files are excluded
-  --release = fail when paid-launch settings are incomplete`);
+  etsy     = buyer-download full PWA with START_HERE.md
+  --release = fail when required seller settings are incomplete`);
   process.exit(help ? 0 : 1);
 }
 
@@ -50,7 +53,7 @@ const appUrlValid = !appUrl || isHttps(appUrl) || /^[\w./-]+$/.test(appUrl);
 const releaseErrors = [];
 const warnings = [];
 
-if (!isHttps(cfg.buyUrl)) warnings.push('buyUrl is empty or invalid: the landing page will present the app as free.');
+if (mode !== 'etsy' && !isHttps(cfg.buyUrl)) warnings.push('buyUrl is empty or invalid: the landing page will present the app as free.');
 if (!String(cfg.sellerName || '').trim()) warnings.push('sellerName is empty: Privacy and Terms use neutral wording ("the seller").');
 if (!isEmail(cfg.supportEmail)) warnings.push('supportEmail is missing or invalid: no reliable support contact is shown.');
 if (!String(cfg.sellerCountry || '').trim()) warnings.push('sellerCountry is empty: Terms do not name a governing law.');
@@ -59,7 +62,8 @@ if (!isISODate(cfg.legalUpdated)) warnings.push('legalUpdated must be an ISO dat
 if (!appUrlValid) warnings.push('appUrl must be empty, a relative path, or an HTTPS URL.');
 
 if (release) {
-  if (!isHttps(cfg.buyUrl)) releaseErrors.push('buyUrl must be a real HTTPS checkout URL.');
+  const needsCheckout = mode !== 'etsy';
+  if (needsCheckout && !isHttps(cfg.buyUrl)) releaseErrors.push('buyUrl must be a real HTTPS checkout URL.');
   if (!String(cfg.sellerName || '').trim()) releaseErrors.push('sellerName is required.');
   if (!isEmail(cfg.supportEmail)) releaseErrors.push('supportEmail must be a valid monitored email address.');
   if (!String(cfg.sellerCountry || '').trim()) releaseErrors.push('sellerCountry is required.');
@@ -68,7 +72,7 @@ if (release) {
   if (!isISODate(cfg.legalUpdated)) releaseErrors.push('legalUpdated must be a valid YYYY-MM-DD date.');
   if (!appUrlValid) releaseErrors.push('appUrl is invalid.');
   if (mode === 'landing' && appUrl) releaseErrors.push('landing releases require appUrl: \'\' so the public package has no buyer-app link.');
-  if (mode === 'full' && !appUrl) releaseErrors.push('full releases require a non-empty appUrl. Use --mode landing for a public marketing-only site.');
+  if ((mode === 'full' || mode === 'etsy') && !appUrl) releaseErrors.push(`${mode} releases require a non-empty appUrl. Use --mode landing for a public marketing-only site.`);
 }
 if (releaseErrors.length) {
   console.error('\nRelease package not created. Fix js/site-config.js:');
@@ -77,11 +81,15 @@ if (releaseErrors.length) {
 }
 
 // Refresh the cache manifest before copying a full PWA build.
-if (mode === 'full') execFileSync(process.execPath, [path.join(__dirname, 'stamp.js')], { stdio: 'inherit' });
+if (mode !== 'landing') execFileSync(process.execPath, [path.join(__dirname, 'stamp.js')], { stdio: 'inherit' });
 
 const FULL = [
   'index.html', 'app.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'sw.js', 'sw-manifest.js',
-  'css', 'js', 'icons', 'assets', 'README.md', 'LICENSE.md', 'CHANGELOG.md', 'docs',
+  'css', 'js', 'icons', 'assets', 'README.md', 'LICENSE.md', 'CHANGELOG.md', 'docs', 'START_HERE.md',
+];
+const ETSY = [
+  'index.html', 'app.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'sw.js', 'sw-manifest.js',
+  'css', 'js', 'icons', 'assets', 'README.md', 'LICENSE.md', 'CHANGELOG.md', 'START_HERE.md',
 ];
 const LANDING = ['index.html', 'privacy.html', 'terms.html', 'css/landing.css', 'js/site-config.js', 'js/landing.js', 'icons', 'assets', 'README.md', 'LICENSE.md', 'CHANGELOG.md'];
 const artifact = `jobtrack-pro-${mode}`;
@@ -104,7 +112,7 @@ const copy = (rel) => {
   fs.copyFileSync(src, dst);
   files.push(rel.split(path.sep).join('/'));
 };
-(mode === 'full' ? FULL : LANDING).forEach(copy);
+(mode === 'landing' ? LANDING : mode === 'etsy' ? ETSY : FULL).forEach(copy);
 
 // The public landing artifact deliberately has no service worker or app assets.
 // Disable the registration attempt in its copied config, without altering the source configuration.
@@ -116,9 +124,9 @@ if (mode === 'landing') {
 }
 
 // Validate the actual artifact, not merely source files.
-const required = mode === 'full'
-  ? ['index.html', 'app.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'sw.js', 'sw-manifest.js', 'js/app.js', 'css/styles.css', 'js/site-config.js']
-  : ['index.html', 'privacy.html', 'terms.html', 'css/landing.css', 'js/site-config.js', 'js/landing.js'];
+const required = mode === 'landing'
+  ? ['index.html', 'privacy.html', 'terms.html', 'css/landing.css', 'js/site-config.js', 'js/landing.js']
+  : ['index.html', 'app.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'sw.js', 'sw-manifest.js', 'js/app.js', 'css/styles.css', 'js/site-config.js', 'START_HERE.md'];
 const missing = required.filter((rel) => !fs.existsSync(path.join(out, rel)));
 if (mode === 'landing') {
   for (const forbidden of ['app.html', 'manifest.webmanifest', 'sw.js', 'sw-manifest.js', 'js/app.js', 'css/styles.css']) {
@@ -167,9 +175,15 @@ console.log(`ZIP:    ${path.relative(root, zipPath)} (${kb(fs.statSync(zipPath).
 if (warnings.length) {
   console.log('\nLaunch warnings from js/site-config.js:');
   warnings.forEach((w) => console.log('  - ' + w));
-  console.log('Use --release once you have final seller and checkout details; it will fail until they are complete.');
-} else if (mode === 'full' && appUrl === 'app.html') {
-  console.log('\nNote: this full artifact exposes app.html publicly. That is suitable for an intentionally open app, not private buyer delivery.');
+  console.log(mode === 'etsy'
+    ? 'Use --release once your seller and legal details are complete.'
+    : 'Use --release once you have final seller and checkout details; it will fail until they are complete.');
 } else {
+  if (mode === 'full' && appUrl === 'app.html') {
+    console.log('\nNote: this full artifact exposes app.html publicly. That is suitable for an intentionally open app, not private buyer delivery.');
+  }
+  if (mode === 'etsy') {
+    console.log('\nEtsy buyer package created. Upload the ZIP to Etsy as a digital download and make the hosting requirement clear in your listing.');
+  }
   console.log('\nRelease configuration passed.');
 }

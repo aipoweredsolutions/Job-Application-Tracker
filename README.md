@@ -53,7 +53,7 @@ JobTrack Pro is a folder of static files. It has no build step and no dependenci
 
 1. Fill in `js/site-config.js` (store link, price, business name, support email). See [`docs/SELLING.md`](docs/SELLING.md).
 2. Install the release-test dependency with `npm install`, then run `npm run test:e2e`.
-3. Run `node tools/package.js --mode full` for a review build, or `node tools/package.js --mode full --release` when your seller settings are final. It creates `dist/jobtrack-pro-full/` and a zip.
+3. Run `node tools/package.js --mode full` for a review build, `--mode full --release` for a hosted paid release, `--mode landing --release` for a public marketing-only site, or `--mode etsy --release` for an Etsy buyer-download ZIP. See [`docs/SELLING.md`](docs/SELLING.md).
 4. Upload that folder to any static web host that serves **HTTPS**, for example Netlify, Cloudflare Pages, GitHub Pages or Vercel. Service workers, and therefore offline mode and installation, require HTTPS. The only exception is `http://localhost`.
 
 For separate public landing and buyer-app deployments, follow the exact `--mode landing` / `--mode full` workflow in [`docs/SELLING.md`](docs/SELLING.md).
@@ -70,7 +70,9 @@ Opening the HTML files directly from disk (`file://`) does **not** work. Browser
 ### After changing any file
 
 ```bash
-node tools/package.js --mode full       # stamps a new cache version and builds the full artifact
+node tools/package.js --mode full       # hosted PWA artifact
+node tools/package.js --mode landing    # public marketing-only artifact, no app files
+node tools/package.js --mode etsy       # Etsy buyer-download full PWA package
 node tools/package.js --mode full --release # strict paid-release gate; fails if seller fields are incomplete
 node tools/make-icons.js                # only if you change the icon design
 ```
@@ -130,7 +132,8 @@ js/backup.js            JSON backup/restore (analyse > preview > atomic apply), 
 js/charts.js            Dependency-free SVG charts (area, bar, donut, ring, bars)
 js/views/*.js           One module per page
 tools/                  Dev/release scripts: package.js (full or landing-only artifact), run-e2e.mjs, stamp.js, serve.js, make-icons.js, tests/
-docs/                   SELLING.md (launch guide), TESTING.md (QA checklist and results)
+docs/                   SELLING.md (launch guide), ETSY_LISTING.md (Etsy copy), TESTING.md (QA checklist and results)
+START_HERE.md           Buyer-friendly deployment guide included in full and Etsy packages
 ```
 
 - **No external requests.** All fonts (system UI stack), icons (inline SVG) and charts are local. The CSP has `connect-src 'self'`. The full PWA precaches the app, legal pages, landing page and local screenshots. The landing-only artifact deliberately has no service worker and is intended for a public marketing site. The service worker ignores any cross-origin request.

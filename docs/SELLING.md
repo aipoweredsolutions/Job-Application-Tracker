@@ -1,5 +1,4 @@
 # Selling JobTrack Pro – Launch Guide
-# Selling JobTrack Pro – Launch Guide
 
 This guide takes you from this repository to a live product page that takes payments. Allow about an hour.
 
@@ -57,8 +56,16 @@ Risk: a buyer could share the buyer URL. A static offline app cannot verify lice
 ### Model B – Open app, paid support or "pay what you want"
 Set `appUrl: 'app.html'`, then run `node tools/package.js --mode full --release` and deploy `dist/jobtrack-pro-full/` to one public site. The landing page's **Try with sample data** button doubles as a free trial. This is simplest and best for building an audience, but anyone can use the app without paying.
 
-### Model C – Sell the files (for technical buyers or resellers)
-Sell `dist/jobtrack-pro-full-v1.0.0.zip` as a download. Buyers must host it on HTTPS themselves. Opening `index.html` from a folder **does not work**, because browsers block the app's scripts and offline mode on `file://`. Say this clearly in the listing. This isn't suitable for typical job seekers.
+### Model C – Sell the files on Etsy (for technical buyers or resellers)
+
+Use the Etsy-specific buyer delivery pack:
+
+1. Fill in your legal seller name, country, support email, price, refund period and legal date in `js/site-config.js`. A checkout URL is optional for this ZIP-only delivery model.
+2. Run `node tools/package.js --mode etsy --release`.
+3. Upload `dist/jobtrack-pro-etsy-v1.0.0.zip` to Etsy as the digital download. It contains `START_HERE.md`, which tells buyers how to host and install the PWA.
+4. Copy the title, description, buyer note and screenshot guidance from `docs/ETSY_LISTING.md` into the listing.
+
+Buyers must host the package on HTTPS. Opening `index.html` from a folder **does not work**, because browsers block the app's scripts and offline mode on `file://`. Make this requirement prominent in the Etsy listing. This delivery model is suited to technical buyers, not typical job seekers.
 
 ---
 
