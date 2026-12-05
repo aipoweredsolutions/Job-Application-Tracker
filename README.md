@@ -5,6 +5,16 @@
 
 JobTrack Pro is an offline-first job application tracker built as an installable Progressive Web App (PWA). It needs no account, no server, no subscription and no internet connection after the first visit. All data stays in the user's browser on their own device.
 
+The repository is a complete, ready-to-deploy product website:
+
+| Page | Purpose |
+|---|---|
+| `index.html` | Landing page (features, privacy, pricing, FAQ) linking into the app |
+| `app.html` | The JobTrack Pro app |
+| `privacy.html`, `terms.html` | Privacy Policy and Terms of Use / Licence |
+
+> **Selling it?** Read [`docs/SELLING.md`](docs/SELLING.md). You edit one file (`js/site-config.js`), run `node tools/package.js`, and upload the folder it produces.
+
 ---
 
 ## Features
@@ -28,6 +38,8 @@ JobTrack Pro is an offline-first job application tracker built as an installable
 | **Reports** | Total applications, average per week, interview, offer and rejection rates, average time from application to interview, and breakdowns by source, industry and location. Shows monthly trends and source performance. Exports CSV files and a printable PDF. |
 | **Goals** | Weekly and monthly application goals with progress bars. |
 | **Backup** | JSON export (optionally with files), JSON import with a preview and duplicate detection, merge or replace modes, CSV export, and delete-all behind a typed confirmation. |
+| **Backup reminder** | A banner with **Back up now** and **Remind me tomorrow**. It appears only when the user has their own data that isn't in a backup yet: never backed up, or the chosen interval (3, 7, 14 or 30 days, or off) has passed with changes since. Sample data never triggers it. |
+| **Landing page** | Minimal, responsive, light and dark landing page with a "Try with sample data" link, a pricing card wired to your store, and an FAQ. It works offline too. |
 | **PWA** | Installable, works offline, shows an online/offline indicator, and offers a safe in-app update prompt. |
 | **UX** | Welcome screen, quick-start checklist, removable sample data, empty states, toasts, confirmation dialogs, light, dark and system themes, keyboard shortcuts, responsive layout, accessible forms. |
 
@@ -39,29 +51,29 @@ Keyboard shortcuts: `/` focuses search, `n` adds an application, and `Esc` close
 
 JobTrack Pro is a folder of static files. It has no build step and no dependencies.
 
-1. Upload the whole folder to any static web host that serves **HTTPS**, for example Netlify, Vercel, GitHub Pages, Cloudflare Pages, or any web server. Service workers, and therefore offline mode and installation, require HTTPS. The only exception is `http://localhost`.
-2. Open the URL once while online. The app caches itself automatically.
-3. Install it from the browser (see below).
+1. Fill in `js/site-config.js` (store link, price, business name, support email). See [`docs/SELLING.md`](docs/SELLING.md).
+2. Run `node tools/package.js`. It creates `dist/jobtrack-pro-site/` and a zip of it.
+3. Upload that folder to any static web host that serves **HTTPS**, for example Netlify, Cloudflare Pages, GitHub Pages or Vercel. Service workers, and therefore offline mode and installation, require HTTPS. The only exception is `http://localhost`.
 
-The app works from a subfolder, for example `https://example.com/jobtrack/`, because every path is relative.
+Every path is relative, so the site also works from a subfolder, for example `https://example.com/jobtrack/`.
 
 ### Run locally
 
 ```bash
 node tools/serve.js 8080
-# open http://localhost:8080
+# landing page: http://localhost:8080   app: http://localhost:8080/app.html
 ```
 
-Opening `index.html` directly from disk (`file://`) does **not** work. Browsers block ES modules and service workers on `file://`.
+Opening the HTML files directly from disk (`file://`) does **not** work. Browsers block ES modules and service workers on `file://`.
 
 ### After changing any file
 
 ```bash
-node tools/stamp.js        # regenerates sw-manifest.js (precache list + version hash)
+node tools/package.js      # stamps a new cache version and rebuilds dist/
 node tools/make-icons.js   # only if you change the icon design
 ```
 
-`stamp.js` hashes every app file. When any file changes, the hash changes, so installed copies detect the update and show **"A new version is ready – Update now"**. Updates never touch user data.
+`tools/stamp.js`, which `package.js` runs, hashes every site file. When any file changes, the hash changes, so installed copies detect the update and show **"A new version is ready – Update now"**. Updates never touch user data.
 
 ---
 
@@ -82,7 +94,7 @@ Once installed, JobTrack Pro opens in its own window and works without internet,
 
 ### Protect your data
 Your data lives **only in this browser on this device**. It is **not** synced to other devices or browsers.
-- Export a backup regularly in **Settings > Data & backup > Download backup**.
+- Export a backup regularly in **Settings > Data & backup > Download backup**, or click **Back up now** when the reminder appears. Choose how often you're reminded in **Settings > Data & backup > Backup reminder** (weekly by default).
 - To move to a new device, export on the old one and use **Restore from backup** on the new one.
 - In **Merge** mode, only records you don't already have are added. Existing records are never overwritten.
 - In **Replace** mode, everything is replaced. You are asked twice, and the app offers to download a backup of your current data first.
@@ -96,11 +108,17 @@ JobTrack Pro has no server, so it **cannot** send notifications while it is clos
 ## Technical overview
 
 ```
-index.html              App shell (strict Content-Security-Policy, no inline scripts)
-manifest.webmanifest    PWA manifest (icons, maskable icon, shortcuts)
+index.html              Landing page (marketing; links into the app)
+app.html                App shell (strict Content-Security-Policy, no inline scripts)
+privacy.html terms.html Legal pages, filled in from js/site-config.js
+manifest.webmanifest    PWA manifest (icons, maskable icon, shortcuts; starts at app.html)
 sw.js                   Service worker: precache, cache-first shell, offline navigation, safe updates
 sw-manifest.js          Generated precache list + version (tools/stamp.js)
-css/styles.css          Design system, light/dark themes, responsive + print styles
+css/styles.css          App design system, light/dark themes, responsive + print styles
+css/landing.css         Landing and legal page styles
+js/site-config.js       Seller settings (name, store link, price, support email, refund days)
+js/landing.js           Fills the landing/legal pages from site-config.js
+assets/screens/         Screenshots used on the landing page and for store listings
 icons/                  PNG (192, 512, maskable 512, apple-touch, favicon) + SVG
 js/app.js               Router, shell, global events, PWA install/update, connectivity probe
 js/db.js                IndexedDB wrapper: versioned schema, ordered migrations, atomic multi-store writes
@@ -109,7 +127,8 @@ js/stats.js             All analytics, derived from real records
 js/backup.js            JSON backup/restore (analyse > preview > atomic apply), CSV exports
 js/charts.js            Dependency-free SVG charts (area, bar, donut, ring, bars)
 js/views/*.js           One module per page
-tools/                  Dev-only scripts (icon generator, version stamp, local server, E2E tests)
+tools/                  Dev-only scripts: package.js (release build), stamp.js, serve.js, make-icons.js, tests/
+docs/                   SELLING.md (launch guide), TESTING.md (QA checklist and results)
 ```
 
 - **No external requests.** All fonts (system UI stack), icons (inline SVG) and charts are local. The CSP has `connect-src 'self'`. The service worker ignores any cross-origin request.
@@ -134,6 +153,6 @@ tools/                  Dev-only scripts (icon generator, version stamp, local s
 
 See [`docs/TESTING.md`](docs/TESTING.md) for the QA checklist and automated test results.
 
-## License
+## Licence
 
-Commercial product. Add your own licence and terms before selling.
+Proprietary. See [`LICENSE.md`](LICENSE.md) and `terms.html`. Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).

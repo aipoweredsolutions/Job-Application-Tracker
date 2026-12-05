@@ -61,7 +61,6 @@ export function render() {
   const mo = monthBuckets(6);
   const insights = computeInsights();
   const soon = upcomingInterviews().filter((i) => i.date <= addDays(t, 2));
-  const stale = state.settings.lastBackupAt ? Date.now() - state.settings.lastBackupAt > 30 * DAY : state.applications.length >= 5;
   const goalW = state.settings.weeklyGoal, goalM = state.settings.monthlyGoal;
 
   return `${head}
@@ -94,7 +93,7 @@ export function render() {
     <section class="card span-2"><h2>Recent activity</h2>${acts.length ? `<ol class="timeline">${acts.map((x) => { const a = getApp(x.appId); return `<li><span class="dot ${esc(x.type)}"></span><div>${esc(x.text)} <a href="#/applications/${x.appId}">${esc(a.company)}</a><div class="muted small">${fmtDateTime(x.ts)}</div></div></li>`; }).join('')}</ol>` : '<p class="muted">Activity will appear here as you work.</p>'}</section>
     <section class="card span-2"><h2>${icon('bulb', 20)} Insights</h2>${insights.length ? `<ul class="insights">${insights.map((i) => `<li>${icon(i.icon, 18)}<span>${esc(i.text)}${i.link ? ` <a href="${i.link}">Review</a>` : ''}</span></li>`).join('')}</ul>` : '<p class="muted">Insights appear once you have tracked a few submitted applications (3 or more).</p>'}</section>
   </div>
-  ${stale ? `<div class="banner banner-info">${icon('shield', 22)}<div><b>${state.settings.lastBackupAt ? 'It has been a while since your last backup.' : 'You have not saved a backup yet.'}</b> Your data lives only on this device. Export a backup to protect it.</div><a class="btn btn-sm" href="#/settings">Back up</a></div>` : ''}`;
+  `;
 }
 export const title = 'Dashboard';
 

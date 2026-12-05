@@ -8,10 +8,12 @@ const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
   const p = path.join(d, e.name);
   return e.isDirectory() ? walk(p) : [p];
 });
-const include = ['index.html', 'manifest.webmanifest', 'css', 'js', 'icons'];
+// Landing screenshots (assets/) are not precached: they are only needed on the marketing page.
+const include = ['index.html', 'app.html', 'privacy.html', 'terms.html', 'manifest.webmanifest', 'css', 'js', 'icons'];
 let files = [];
 for (const i of include) {
   const p = path.join(root, i);
+  if (!fs.existsSync(p)) continue;
   files.push(...(fs.statSync(p).isDirectory() ? walk(p) : [p]));
 }
 files = files.map((f) => path.relative(root, f).split(path.sep).join('/')).filter((f) => !skip.has(f)).sort();

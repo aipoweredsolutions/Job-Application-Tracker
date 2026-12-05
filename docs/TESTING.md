@@ -2,7 +2,7 @@
 
 ## Automated end-to-end tests
 
-The automated suites live in `tools/tests/` and run in headless Chromium via Playwright. Each file is an `async (page) => {...}` function. `00-route.js` serves the app at `http://localhost:8123`, a secure context where service workers work. Run it first, then the numbered suites. Each suite resets the database itself. Against a real server, skip `00-route.js` and change the base URL.
+The automated suites live in `tools/tests/` and run in headless Chromium via Playwright. Each file is an `async (page) => {...}` function. `00-route.js` serves the site at `http://localhost:8123` (landing at `/`, app at `/app.html`), a secure context where service workers work. Run it first, then the numbered suites. Each suite resets the database itself. Against a real server, skip `00-route.js` and change the base URL.
 
 | Suite | Checks | Result (Chromium, Dec 2026) |
 |---|---|---|
@@ -10,6 +10,7 @@ The automated suites live in `tools/tests/` and run in headless Chromium via Pla
 | `02-features.js` | Sample data, dashboard figures cross-checked against raw IndexedDB, every route renders, filters, sort, card view, drill-down links, pipeline drag-and-drop and "Move to" menu, calendar month navigation and opening events, career events, overdue follow-ups, reports, CSV export, JSON backup, duplicate-only import, clear-all, full restore | 40 / 40 pass |
 | `03-offline-import.js` | Merge never overwrites, content-based duplicate detection, invalid and orphan records skipped, rejection of non-backup files, document file storage, reload and download, full precache (36 files), offline reload, offline indicator, offline navigation, offline cold start, offline create persisting across reload, recovery when back online | 20 / 20 pass |
 | `04-modules.js` | Notes (STAR template, pin, search, category, edit, delete), companies (auto-list, research, validation), templates (fill incl. user name, bracket reminder, edit, create, delete, restore defaults), goals, status workflow editor (rename, add, reorder, delete blocked when in use), salary per currency, theme persistence, `.ics` export, document references and type filter, keyboard shortcuts, removing sample data while keeping user data | 32 / 32 pass |
+| `05-landing-backup.js` | Landing page sections and tagline, app links, behaviour with and without a store link (no dead links), price, refund and support email from `site-config.js`, Terms and Privacy filled in, "Try with sample data" opens the app with demo data, "Open my dashboard" for returning users, backup reminder rules (sample data only, brand-new data, never backed up, snooze survives reload, Back up now, no changes since backup, stale with changes, off and 14-day settings), precache list, landing and legal pages offline | 34 / 34 pass |
 | Service worker update (manual script) | New version installs and waits, the "Update now" prompt appears, the update applies and reloads, the old cache is deleted, and data is unchanged (16 applications before and after) | Pass |
 | Responsive check | 390 px and 1280–1440 px: no page-level horizontal scrolling on any route, mobile nav opens and closes, menu button hidden on desktop | Pass |
 
@@ -48,7 +49,16 @@ Tick each item on every release, in Chrome and Edge at minimum, plus Safari and 
 - [ ] Goals: edit them, and the progress bars update.
 - [ ] Settings: rename, recolour and reorder statuses, add a status, block deleting a status that is in use, theme switch
 
+### Landing page and selling
+- [ ] With your real `js/site-config.js`: every "Get JobTrack Pro" button opens your checkout, the price and refund text are correct, and the footer shows your support email.
+- [ ] Privacy and Terms show your business name, country and contact.
+- [ ] "Try with sample data" opens the app filled with sample data, and the app's sidebar "About" link returns to the landing page.
+- [ ] If you use `appUrl: ''`, no app links appear on the public site.
+- [ ] Share the URL in a messaging app and check the preview image and text.
+- [ ] Run `node tools/package.js`, upload `dist/jobtrack-pro-site/`, and repeat the offline checks on the live URL.
+
 ### Data and backup
+- [ ] Backup reminder: after a day with your own data, the banner appears. **Remind me tomorrow** hides it until the next day. **Back up now** downloads a file and hides it. Settings > Backup reminder can change the interval or turn it off.
 - [ ] Export a backup with files. Import the same file in Merge mode: "Nothing new to import"
 - [ ] Edit a record, then import the old backup in Merge mode. The edit is **kept**.
 - [ ] Import in Replace mode. You get a double confirmation and the option to back up first.

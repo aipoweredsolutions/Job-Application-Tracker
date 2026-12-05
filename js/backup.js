@@ -34,7 +34,7 @@ export async function buildBackup({ includeFiles = true } = {}) {
 export async function exportBackup(opts) {
   const b = await buildBackup(opts);
   download(`jobtrack-pro-backup-${today()}.json`, JSON.stringify(b, null, 1), 'application/json');
-  await saveSettings({ lastBackupAt: Date.now() });
+  await saveSettings({ lastBackupAt: Date.now(), backupSnoozeUntil: null });
   return b.counts;
 }
 
@@ -191,3 +191,33 @@ export function exportFollowupsCSV() {
   ];
   download(`jobtrack-followups-${today()}.csv`, toCSV(state.followups, cols), 'text/csv;charset=utf-8');
 }
+
+// ---- Backup reminder -------------------------------------------------------------
+const DAY = 86400000;
+const USER_STORES = ['applications', 'interviews', 'followups', 'documents', 'notes', 'companies', 'events'];
+
+/**
+ * Decides whether to remind the user to back up. Rules:
+ *  - off when the interval is 0 or the reminder is snoozed;
+ *  - never nags about sample data: only the user's own records count;
+ *  - never backed up: remind once they have 1+ application older than a day, or 5+ records;
+ *  - backed up before: remind when the interval has passed AND something changed since.
+ * Returns null, or { reason: 'never' | 'stale', days, changes }.
+ */
+export function backupReminder(now = Date.now()) {
+  const s = state.settings;
+  const every = Number(s.backupReminderDays ?? 7);
+  if (!every || (s.backupSnoozeUntil && now < s.backupSnoozeUntil)) return null;
+  const own = USER_STORES.flatMap((k) => state[k].filter((r) => !r.demo));
+  if (!own.length) return null;
+  if (!s.lastBackupAt) {
+    const oldApp = state.applications.some((a) => !a.demo && now - (a.createdAt || now) > DAY);
+    return oldApp || own.length >= 5 ? { reason: 'never', changes: own.length } : null;
+  }
+  const since = now - s.lastBackupAt;
+  if (since < every * DAY) return null;
+  const changes = own.filter((r) => (r.updatedAt || r.createdAt || 0) > s.lastBackupAt).length;
+  return changes ? { reason: 'stale', days: Math.floor(since / DAY), changes } : null;
+}
+
+export const snoozeBackupReminder = (hours = 24) => saveSettings({ backupSnoozeUntil: Date.now() + hours * 3600000 });

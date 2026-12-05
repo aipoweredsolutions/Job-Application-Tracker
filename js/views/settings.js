@@ -71,6 +71,9 @@ export function render() {
       <div class="backup-box"><h3>${icon('file', 18)} Export CSV</h3><p class="small muted">Open your applications in Excel or Google Sheets.</p>
         <button class="btn" data-action="exportAllCSV">Download applications (.csv)</button></div>
     </div>
+    <div class="field reminder-field"><label for="s_backupEvery">Backup reminder</label>
+      <select id="s_backupEvery" data-change="backupEvery">${opts([{ value: 0, label: 'Off' }, { value: 3, label: 'Every 3 days' }, { value: 7, label: 'Every week (recommended)' }, { value: 14, label: 'Every 2 weeks' }, { value: 30, label: 'Every month' }], String(s.backupReminderDays ?? 7))}</select>
+      <small class="help">A reminder appears at the top of the app when you have changes that are not in a backup yet. Keep backup files in cloud storage, email or a USB drive so you can restore them on any device.</small></div>
     <div class="storage" id="storageInfo"><span class="muted small">Checking storage…</span></div>
   </section>
 
@@ -84,7 +87,8 @@ export function render() {
     <button class="btn btn-danger" data-action="clearAll">${icon('trash', 18)} Delete all my data…</button></section>
 
   <section class="card span-2"><h2>About & privacy</h2><p>JobTrack Pro ${APP_VERSION} · Take Control of Your Job Search.</p>
-    <p class="muted small">No account, no tracking, no analytics, no servers. All of your information stays in your browser on this device. The app makes no network requests for its core features, so it works fully offline once installed.</p></section>
+    <p class="muted small">No account, no tracking, no analytics, no servers. All of your information stays in your browser on this device. The app makes no network requests for its core features, so it works fully offline once installed.</p>
+    <p class="small"><a href="./">About JobTrack Pro</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Use</a>${window.JOBTRACK_SITE?.supportEmail ? ` · <a href="mailto:${esc(window.JOBTRACK_SITE.supportEmail)}">Contact support</a>` : ''}</p></section>
   </div>`;
 }
 export const title = 'Settings';
@@ -106,6 +110,10 @@ export async function mount() {
   el.innerHTML = html || '<span class="muted small">Storage details unavailable.</span>';
 }
 
+changes.backupEvery = async (el) => {
+  await saveSettings({ backupReminderDays: Number(el.value), backupSnoozeUntil: null });
+  toast(Number(el.value) ? 'Backup reminder updated.' : 'Backup reminders turned off.', 'info');
+};
 changes.setName = async (el) => { await saveSettings({ userName: el.value.trim() }, { silent: true }); toast('Name saved.'); };
 actions.theme = (el) => { setTheme(el.dataset.v); rerender(); };
 actions.focusImport = () => $('#importFile').click();

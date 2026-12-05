@@ -11,7 +11,7 @@ async (page) => {
   const ctx = page.context();
   await ctx.setOffline(false);
   const NET = { online: true };
-  const ROOT = '/projects/sandbox/jobtrack-pro';
+  const ROOT = '/projects/sandbox/Job-Application-Tracker';
   const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webmanifest: 'application/manifest+json', svg: 'image/svg+xml', png: 'image/png' };
   await ctx.unrouteAll();
   await ctx.route('http://localhost:8123/**', async (route) => {
@@ -21,7 +21,7 @@ async (page) => {
     try { await route.fulfill({ path: ROOT + decodeURIComponent(p), headers: { 'content-type': types[p.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-cache' } }); }
     catch { await route.fulfill({ status: 404, body: 'not found' }); }
   });
-  await page.goto('http://localhost:8123/');
+  await page.goto('http://localhost:8123/app.html');
   await page.evaluate(async () => { localStorage.clear(); await new Promise((r) => { const q = indexedDB.deleteDatabase('jobtrack-pro'); q.onsuccess = q.onerror = q.onblocked = r; }); });
   await page.reload();
   await page.waitForSelector('body[data-ready]');
@@ -43,7 +43,7 @@ async (page) => {
     const f = new File([JSON.stringify(backup)], 'merge.json', { type: 'application/json' });
     return { victimId: victim.id, victimTitle: victim.title, count: apps.length, json: JSON.stringify(backup) };
   });
-  await page.goto('http://localhost:8123/#/settings');
+  await page.goto('http://localhost:8123/app.html#/settings');
   await page.evaluate((json) => {
     const input = document.querySelector('#importFile');
     const dt = new DataTransfer();
@@ -78,7 +78,7 @@ async (page) => {
   ok((await page.textContent('#toasts')).includes('not a JobTrack Pro backup'), 'invalid backup rejected with message');
 
   // ---------- Documents with stored file ----------
-  await page.goto('http://localhost:8123/#/documents');
+  await page.goto('http://localhost:8123/app.html#/documents');
   await page.click('.page-actions [data-action=addDocument]');
   await page.evaluate(() => {
     const dt = new DataTransfer();
@@ -115,12 +115,12 @@ async (page) => {
   await page.waitForTimeout(300);
   ok((await page.textContent('#conn')).includes('Offline'), 'offline indicator shown');
   for (const r of ['applications', 'calendar', 'reports', 'pipeline', 'settings']) {
-    await page.goto('http://localhost:8123/#/' + r);
+    await page.goto('http://localhost:8123/app.html#/' + r);
     await page.waitForTimeout(150);
     ok(!(await page.textContent('#view')).includes('went wrong'), 'offline navigation: ' + r);
   }
   // Offline deep link (fresh navigation to a hash route)
-  await page.goto('http://localhost:8123/index.html?source=pwa#/followups');
+  await page.goto('http://localhost:8123/app.html?source=pwa#/followups');
   await page.waitForSelector('body[data-ready]');
   ok((await page.textContent('h1')) === 'Follow-ups', 'offline cold start via start_url');
   // Offline CRUD
@@ -130,7 +130,7 @@ async (page) => {
   await page.click('#modal [type=submit]');
   await closed();
   await page.reload(); await page.waitForSelector('body[data-ready]');
-  await page.goto('http://localhost:8123/#/applications?q=Airplane');
+  await page.goto('http://localhost:8123/app.html#/applications?q=Airplane');
   await page.waitForTimeout(200);
   ok((await page.textContent('#appResults')).includes('Offline Created Role'), 'offline create persisted across reload');
   // Back online

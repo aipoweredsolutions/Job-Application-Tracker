@@ -12,7 +12,7 @@ export const state = {
 
 export const DEFAULT_SETTINGS = {
   userName: '', weeklyGoal: 5, monthlyGoal: 20, statuses: DEFAULT_STATUSES, seeded: false, lastBackupAt: null,
-  quickStartDismissed: false, notify: false, demoLoaded: false,
+  quickStartDismissed: false, notify: false, demoLoaded: false, backupReminderDays: 7, backupSnoozeUntil: null,
 };
 
 const listeners = new Set();

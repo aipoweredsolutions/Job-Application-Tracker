@@ -44,11 +44,23 @@ self.addEventListener('fetch', (event) => {
   if (url.searchParams.has('jt-probe')) return; // connectivity probe: always go to the network
 
   if (req.mode === 'navigate') {
+    // Serve the cached page that was asked for (landing, app, privacy, terms).
+    // Unknown paths fall back to the app shell so deep links keep working offline.
     event.respondWith(
-      caches.open(CACHE).then(async (cache) =>
-        (await cache.match('./index.html')) ||
-        fetch(req).catch(() => new Response('JobTrack Pro is offline and not yet installed. Connect once to finish setup.', { status: 503, headers: { 'Content-Type': 'text/plain' } }))
-      )
+      caches.open(CACHE).then(async (cache) => {
+        const path = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
+        const hit = await cache.match(new URL(path, url.origin).href, { ignoreSearch: true });
+        if (hit) return hit;
+        try {
+          const res = await fetch(req);
+          // Self-heal: if the cache was evicted, keep a fresh copy of the page for offline use.
+          if (res.ok && res.type === 'basic') cache.put(new URL(path, url.origin).href, res.clone());
+          return res;
+        } catch {
+          return (await cache.match('./app.html')) ||
+            new Response('JobTrack Pro is offline and not yet installed. Connect once to finish setup.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+        }
+      })
     );
     return;
   }

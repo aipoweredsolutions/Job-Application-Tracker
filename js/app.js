@@ -8,6 +8,7 @@ import { initModal, openModal, closeModal, toast } from './ui.js';
 import { APP_VERSION } from './constants.js';
 import { dueFollowups } from './stats.js';
 import { loadDemo } from './seed.js';
+import { backupReminder, snoozeBackupReminder, exportBackup } from './backup.js';
 
 import * as dashboard from './views/dashboard.js';
 import * as applications from './views/applications.js';
@@ -37,7 +38,7 @@ function buildShell() {
   $('#sidebar').innerHTML = `<a class="brand" href="#/dashboard" aria-label="JobTrack Pro home"><img src="icons/icon.svg" width="34" height="34" alt=""><span><b>JobTrack</b> Pro</span></a>
     <nav aria-label="Main">${NAV.map((g) => `<div class="nav-group"><div class="nav-title">${g.group}</div>${g.items.map(([id, label, ic]) => `<a class="nav-link" href="#/${id}" data-nav="${id}">${icon(ic, 19)}<span>${label}</span>${id === 'followups' ? '<span class="nav-badge" id="navFollow" hidden></span>' : ''}</a>`).join('')}</div>`).join('')}
       <div class="nav-group"><a class="nav-link" href="#/settings" data-nav="settings">${icon('settings', 19)}<span>Settings</span></a></div></nav>
-    <div class="side-foot"><p>${icon('shield', 15)} Your data stays on this device. Nothing is uploaded or synced.</p><small>v${APP_VERSION}</small></div>`;
+    <div class="side-foot"><p>${icon('shield', 15)} Your data stays on this device. Nothing is uploaded or synced.</p><small>v${APP_VERSION} · <a href="./">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></small></div>`;
 }
 
 let reachable = true;
@@ -63,7 +64,36 @@ function setConn() {
   c.title = on ? 'Connected. Everything also works offline.' : 'Offline. All features keep working and your data is saved on this device.';
 }
 
+function updateBackupBar() {
+  const bar = $('#backupBar');
+  if (!bar) return;
+  const r = backupReminder();
+  bar.hidden = !r;
+  if (!r) { bar.innerHTML = ''; return; }
+  const msg = r.reason === 'never'
+    ? '<b>Protect your job search.</b> Your data is stored only on this device. Download a backup so you can restore it if anything happens to this browser.'
+    : `<b>Time for a backup.</b> Your last backup was ${r.days} days ago and ${r.changes} record${r.changes === 1 ? ' has' : 's have'} changed since.`;
+  bar.innerHTML = `<div class="banner banner-info backup-bar" role="status">${icon('shield', 22)}<div>${msg}</div>
+    <div class="backup-actions"><button class="btn btn-sm btn-primary" data-action="backupNow">${icon('download', 16)} Back up now</button>
+    <button class="btn btn-sm btn-ghost" data-action="backupLater">Remind me tomorrow</button></div></div>`;
+}
+actions.backupNow = async (el) => {
+  el.disabled = true;
+  try {
+    const c = await exportBackup({ includeFiles: true });
+    toast(`Backup downloaded (${c.applications} applications). Keep the file somewhere safe, such as cloud storage or a USB drive.`);
+  } catch (e) {
+    toast('Backup failed: ' + e.message, 'error');
+    el.disabled = false;
+  }
+};
+actions.backupLater = async () => {
+  await snoozeBackupReminder(24);
+  toast('OK, we will remind you tomorrow.', 'info');
+};
+
 function updateBadges() {
+  updateBackupBar();
   const n = dueFollowups().length;
   const b = $('#navFollow');
   if (b) { b.hidden = !n; b.textContent = n; }
@@ -154,8 +184,10 @@ function bindGlobal() {
   window.addEventListener('jt:rerender', () => render());
   window.addEventListener('unhandledrejection', (e) => { console.error(e.reason); toast('Something went wrong. Your data was not changed.', 'error'); });
 
-  let raf = 0;
-  onChange(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => render()); });
+  // Coalesce bursts of changes into one render. A timer (not requestAnimationFrame) keeps
+  // background tabs, such as a second window of the app, in sync too.
+  let pendingRender = 0;
+  onChange(() => { clearTimeout(pendingRender); pendingRender = setTimeout(() => render(), 0); });
 
   $('#menuBtn').addEventListener('click', () => (document.body.classList.contains('nav-open') ? closeNav() : openNav()));
   $('#scrim').addEventListener('click', closeNav);
@@ -289,6 +321,15 @@ async function boot() {
     return fatal(`The local database could not be opened: ${e.message}`);
   }
   $('#loading')?.remove();
+  const params = new URLSearchParams(location.search);
+  if (params.has('demo')) {
+    history.replaceState(null, '', location.pathname + location.hash); // drop ?demo so reloads don't repeat it
+    if (!state.applications.length) {
+      prefs.set('welcomed', true);
+      await loadDemo();
+      toast('Sample data loaded. Remove it any time in Settings.', 'info');
+    }
+  }
   await render({ fresh: true });
   navigator.storage?.persist?.().catch(() => {});
   welcome();

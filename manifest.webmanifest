@@ -3,7 +3,7 @@
   "short_name": "JobTrack",
   "description": "Take control of your job search. Private, offline-first application tracker.",
   "id": "./",
-  "start_url": "./index.html?source=pwa",
+  "start_url": "./app.html?source=pwa",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
@@ -18,8 +18,8 @@
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Applications", "url": "./index.html#/applications", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Follow-ups", "url": "./index.html#/followups", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Calendar", "url": "./index.html#/calendar", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Applications", "url": "./app.html#/applications", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Follow-ups", "url": "./app.html#/followups", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Calendar", "url": "./app.html#/calendar", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
