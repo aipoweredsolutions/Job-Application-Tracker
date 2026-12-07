@@ -39,7 +39,7 @@ Track every application, interview, deadline, follow-up, document and salary exp
 - Full JobTrack Pro website and PWA project files
 - Modern dashboard with application, interview, offer and follow-up analytics
 - Drag-and-drop job pipeline, calendar, interview workspace and follow-up reminders
-- Resume builder with sixteen print-ready templates (fifteen ATS-friendly one-column designs plus a two-column design) and page-by-page previews that match the printed PDF, plus Word (.docx), PDF and plain-text export
+- Resume builder with twenty print-ready templates (nineteen ATS-friendly one-column designs plus a two-column design) and page-by-page previews that match the printed PDF, plus Word (.docx), PDF and plain-text export
 - 8 editable professional email templates
 - Salary tracker, company research, career notes, goals and reports
 - Local JSON backup and restore, CSV exports and printable reports

@@ -38,7 +38,7 @@ Other static hosts such as Cloudflare Pages, GitHub Pages and Vercel also work. 
 - The full JobTrack Pro website and app files
 - Landing, privacy and terms pages
 - PWA icons and offline functionality
-- Resume builder with fifteen ATS-friendly one-column templates (Modern, Classic, Professional, Executive, Minimal, Compact, Heritage, Boardroom, Timeline, Technical, Clean, Plain, Scholar, Formal and Refined) and a Two Column template, each with a full-size, page-by-page preview
+- Resume builder with nineteen ATS-friendly one-column templates (Modern, Classic, Professional, Executive, Minimal, Compact, Heritage, Boardroom, Timeline, Technical, Clean, Plain, Scholar, Formal, Refined, Collegiate, Engineer, Hybrid and Credentials) and a Two Column template, each with a full-size, page-by-page preview
 - Sample data and documentation
 
 ## Support and licence
